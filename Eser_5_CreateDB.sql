@@ -24,6 +24,19 @@ CREATE TABLE `supplier`(
 
 
 
+DROP TABLE IF EXISTS `ship_policy`;
+
+CREATE TABLE `ship_policy`(
+    `supplier_id` INT UNSIGNED NOT NULL,
+    `min` INT,
+    `max` INT,
+    `price` DOUBLE(8, 2) NOT NULL DEFAULT '0',
+    PRIMARY KEY(`supplier_id`,`min`,`max`),
+    CONSTRAINT `ship_policy_supplier_id_foreign` FOREIGN KEY(`supplier_id`) REFERENCES `supplier`(`id`) ON DELETE CASCADE ON UPDATE CASCADE
+);
+
+
+
 DROP TABLE IF EXISTS `user`;
 
 CREATE TABLE `user`(
