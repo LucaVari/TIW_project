@@ -3,7 +3,15 @@ USE `db_twi_proj`;
 
 
 
+DROP TABLE IF EXISTS `ordered_product`;
+DROP TABLE IF EXISTS `shop_product`;
+DROP TABLE IF EXISTS `product`;
+DROP TABLE IF EXISTS `ship_policy`;
+DROP TABLE IF EXISTS `supplier`;
+DROP TABLE IF EXISTS `user`;
 DROP TABLE IF EXISTS `category`;
+
+
 
 CREATE TABLE `category`(
     `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -11,9 +19,6 @@ CREATE TABLE `category`(
     PRIMARY KEY(`id`)
 );
 
-
-
-DROP TABLE IF EXISTS `supplier`;
 
 CREATE TABLE `supplier`(
     `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -23,21 +28,16 @@ CREATE TABLE `supplier`(
 );
 
 
-
-DROP TABLE IF EXISTS `ship_policy`;
-
 CREATE TABLE `ship_policy`(
     `supplier_id` INT UNSIGNED NOT NULL,
-    `min` INT,
-    `max` INT,
+    `min` INT NOT NULL,
+    `max` INT NULL,
     `price` DOUBLE(8, 2) NOT NULL DEFAULT '0',
-    PRIMARY KEY(`supplier_id`,`min`,`max`),
+    PRIMARY KEY(`supplier_id`,`min`),
     CONSTRAINT `ship_policy_supplier_id_foreign` FOREIGN KEY(`supplier_id`) REFERENCES `supplier`(`id`) ON DELETE CASCADE ON UPDATE CASCADE
+
 );
 
-
-
-DROP TABLE IF EXISTS `user`;
 
 CREATE TABLE `user`(
     `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -53,9 +53,6 @@ CREATE TABLE `user`(
 );
 
 
-
-DROP TABLE IF EXISTS `product`;
-
 CREATE TABLE `product`(
     `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
     `name` VARCHAR(50) NOT NULL UNIQUE,
@@ -67,26 +64,21 @@ CREATE TABLE `product`(
 );
 
 
-
-DROP TABLE IF EXISTS `shop_product`;
-
 CREATE TABLE `shop_product`(
     `product_id` INT UNSIGNED NOT NULL,
     `supplier_id` INT UNSIGNED NOT NULL,
-    `price` DOUBLE(8, 2) NOT NULL,
+    `list_price` DOUBLE(8, 2) NOT NULL,
+    `sell_price` DOUBLE(8, 2) NULL,
     PRIMARY KEY(`product_id`,`supplier_id`),
     CONSTRAINT `shop_product_product_id_foreign` FOREIGN KEY(`product_id`) REFERENCES `product`(`id`) ON DELETE CASCADE ON UPDATE CASCADE,
     CONSTRAINT `shop_product_supplier_id_foreign` FOREIGN KEY(`supplier_id`) REFERENCES `supplier`(`id`) ON DELETE CASCADE ON UPDATE CASCADE
 );
 
 
-
-DROP TABLE IF EXISTS `ordered_product`;
-
 CREATE TABLE `ordered_product`(
     `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
-    `product_id` INT UNSIGNED,
-    `supplier_id` INT UNSIGNED,
+    `product_id` INT UNSIGNED NULL,
+    `supplier_id` INT UNSIGNED NULL,
     `user_id` INT UNSIGNED NOT NULL,
     `amount` INT NOT NULL,
     PRIMARY KEY(`id`),
@@ -94,4 +86,3 @@ CREATE TABLE `ordered_product`(
     CONSTRAINT `ordered_product_supplier_id_foreign` FOREIGN KEY(`supplier_id`) REFERENCES `shop_product`(`supplier_id`) ON DELETE SET NULL ON UPDATE CASCADE,
     CONSTRAINT `ordered_product_user_id_foreign` FOREIGN KEY(`user_id`) REFERENCES `user`(`id`) ON DELETE CASCADE ON UPDATE CASCADE
 );
-
