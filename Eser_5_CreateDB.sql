@@ -24,6 +24,7 @@ CREATE TABLE `supplier`(
     `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
     `name` VARCHAR(50) NOT NULL,
     `rating` INT NULL,
+    `free_ship` DOUBLE(8, 2) NULL,
     PRIMARY KEY(`id`)
 );
 
