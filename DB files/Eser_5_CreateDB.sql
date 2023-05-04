@@ -58,7 +58,7 @@ CREATE TABLE `product`(
     `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
     `name` VARCHAR(50) NOT NULL UNIQUE,
     `description` VARCHAR(255) NULL,
-    `image` BLOB NOT NULL,
+    `image` LONGBLOB NOT NULL,
     `category_id` INT UNSIGNED NOT NULL,
     PRIMARY KEY(`id`),
     CONSTRAINT `product_category_foreign` FOREIGN KEY(`category_id`) REFERENCES `category`(`id`) ON DELETE NO ACTION ON UPDATE CASCADE
