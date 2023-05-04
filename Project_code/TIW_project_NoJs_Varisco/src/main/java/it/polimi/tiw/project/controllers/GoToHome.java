@@ -44,7 +44,7 @@ public class GoToHome extends HttpServlet {
 
     public void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         //TODO: prendi cookie, cerca i vari prodotti e passali come parametro alla home
-        String path = "/WEB-INF/home.jsp";
+        String path = "/WEB-INF/home.html";
         RequestDispatcher dispatcher = request.getRequestDispatcher(path);
         dispatcher.forward(request, response);
 

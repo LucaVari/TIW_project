@@ -9,7 +9,7 @@
   <meta http-equiv="Content-Type" content="text/html; charset=ISO-8859-1">
   <title>Home</title>
 </head>
-<jsp:include page="header.jsp"/>
+<jsp:include page="header.html"/>
 <body>
 <h1>Risultati</h1>
 

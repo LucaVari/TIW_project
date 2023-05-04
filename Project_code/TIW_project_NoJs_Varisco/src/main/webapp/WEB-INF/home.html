@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="ISO-8859-1">
+  <title>Home</title>
+</head>
+<body>
+<div th:include="@{WEB-INF/header.html} :: navbar)"></div>
+
+<nav>
+  <ul >
+    <li><a href="GoToHome">Home</a></li>
+    <li><a href="#">Cart</a></li>
+    <li><a href="#">Orders</a></li>
+    <li><a href="Logout">Logout</a></li>
+  </ul>
+</nav>
+<h1 th:text="${'Bentornato ' + session.user.name + ' '+ session.user.surname"}"></h1>
+<form method="get" action="FindResults">
+  <input type="search" name="keyWords" placeholder="Cerca un prodotto">
+  <input type="submit" value="Invio">
+</form>
+</body>
+</html>
+

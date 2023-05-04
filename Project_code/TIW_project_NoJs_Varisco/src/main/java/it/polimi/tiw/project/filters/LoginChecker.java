@@ -16,12 +16,12 @@ import javax.servlet.http.HttpServletResponse;
  * Servlet Filter implementation class checker
  */
 
-public class Checker implements Filter {
+public class LoginChecker implements Filter {
 
     /**
      * Default constructor.
      */
-    public Checker() {
+    public LoginChecker() {
         // TODO Auto-generated constructor stub
     }
 
@@ -43,7 +43,7 @@ public class Checker implements Filter {
         // java.lang.String loginpath = "/index.html";
         HttpServletRequest req = (HttpServletRequest) request;
         HttpServletResponse res = (HttpServletResponse) response;
-        String loginpath = req.getServletContext().getContextPath() + "/login.jsp";
+        String loginpath = req.getServletContext().getContextPath() + "/index.html";
 
         HttpSession s = req.getSession();
         if (s.isNew() || s.getAttribute("user") == null) {

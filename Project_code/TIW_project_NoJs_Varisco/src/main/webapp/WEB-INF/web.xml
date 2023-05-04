@@ -26,16 +26,16 @@
         <param-value>casa</param-value>
     </context-param>
     <filter>
-        <filter-name>Checker</filter-name>
-        <filter-class>it.polimi.tiw.project.filters.Checker</filter-class>
+        <filter-name>LoginChecker</filter-name>
+        <filter-class>it.polimi.tiw.project.filters.LoginChecker</filter-class>
     </filter>
     <filter-mapping>
-        <filter-name>Checker</filter-name>
+        <filter-name>LoginChecker</filter-name>
         <url-pattern>/GoToHome</url-pattern>
         <url-pattern>/Logout</url-pattern>
         <url-pattern>/FindResults</url-pattern>
     </filter-mapping>
     <welcome-file-list>
-        <welcome-file>login.jsp</welcome-file>
+        <welcome-file>index.html</welcome-file>
     </welcome-file-list>
 </web-app>

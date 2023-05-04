@@ -1,8 +1,20 @@
-<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c"%>
-<%@ page language="java" contentType="text/html; charset=ISO-8859-1"
-         pageEncoding="ISO-8859-1"%>
+<html xmlns:th="http://www.thymeleaf.org">
 
-<%--
+<body>
+<div th:fragment="navbar">
+    <nav>
+      <ul >
+        <li><a href="GoToHome">">Home</a></li>
+        <li><a href="#">Cart</a></li>
+        <li><a href="#">Orders</a></li>
+        <li><a href="Logout">">Logout</a></li>
+      </ul>
+    </nav>
+</div>
+</body>
+
+
+<!--
 <header>
   <nav>
     <ul class="header-menu">
@@ -24,16 +36,5 @@ TODO: fix with css
 .logout {
   margin-left: auto; /* Push the item to the right side of the header */
 }
---%>
+-->
 
-
-<header>
-  <nav>
-    <ul >
-      <li><a href="<c:url value="GoToHome"/>">Home</a></li>
-      <li><a href="#">Cart</a></li>
-      <li><a href="#">Orders</a></li>
-      <li><a href="<c:url value="Logout"/>">Logout</a></li>
-    </ul>
-  </nav>
-</header>
