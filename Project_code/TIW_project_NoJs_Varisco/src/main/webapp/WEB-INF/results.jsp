@@ -11,8 +11,10 @@
 </head>
 <jsp:include page="header.jsp"/>
 <body>
-<h1>Benvenuto <c:out value="${user.name}"></c:out> <c:out value="${user.surname}"></c:out></h1>
-<form method="get" action="/FindResults">
+<h1>Risultati</h1>
+
+<c:url value="/FindResults" var="ResultsUrl"/>
+<form method="get" action="${ResultsUrl}">
   <input type="search" name="keyWords" placeholder="Cerca un prodotto">
   <input type="submit" value="Invio">
 </form>

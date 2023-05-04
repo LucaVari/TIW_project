@@ -30,10 +30,10 @@ TODO: fix with css
 <header>
   <nav>
     <ul >
-      <li><a href="#">Home</a></li>
+      <li><a href="<c:url value="GoToHome"/>">Home</a></li>
       <li><a href="#">Cart</a></li>
       <li><a href="#">Orders</a></li>
-      <li><a href="<c:url value="logout"/>">Logout</a></li>
+      <li><a href="<c:url value="Logout"/>">Logout</a></li>
     </ul>
   </nav>
 </header>

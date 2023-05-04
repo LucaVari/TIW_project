@@ -16,7 +16,7 @@
     <c:when test="${empty user}">
         <p>Entra nel sito</p>
         <p><c:if test="${param.error == 'InvalidValue'}">Credenziali non corrette</c:if></p>
-        <c:url value="/CheckLogin" var="loginUrl"/>
+        <c:url value="CheckLogin" var="loginUrl"/>
         <form method="post" action="${loginUrl}">
             <label for="mail"><b>E-mail</b></label>
             <input type="text" placeholder="Enter mail" name="mail" required/>
