@@ -5,13 +5,10 @@
     <title>TIW project</title>
 </head>
 <body>
-<div th:replace="@{WEB-INF/header.html} :: navbar)"></div>
 
-<div th:fragment="dios">
-    <h1>TIW project - Esercizio 5</h1>
-</div>
+<h1>TIW project - Esercizio 5</h1>
 
-<p>Carrello con più fornitori e ordine</p>
+<p>Carrello con piu' fornitori e ordine</p>
 <br/>
 <p>Entra nel sito</p>
 <form method="post" action="CheckLogin">
@@ -22,8 +19,6 @@
     <button type="submit">Login</button>
     <p th:text=" ${errorMsg}"></p>
 </form>
-
-<div th:replace="this :: dios"></div>
 
 </body>
 </html>

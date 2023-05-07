@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="ISO-8859-1">
+  <title>Result</title>
+</head>
+<body>
+<div th:replace="@{WEB-INF/header.html} :: navbar"></div>
+<h1>Prodotti:</h1>
+<ul>
+  <li th:each="product : ${resultList}">
+    <p th:text="${'PRODOTTO: ' + product.product.id + '- ' + product.product.name + '   - Prezzo: ' + product.shopProduct.sell_price + ' $' }"></p>
+  <form action="GetProductInfo" method="GET">
+    <input type="hidden" name="id" th:value="${product.product.id}">
+    <input type="submit" value="Info">
+    </form>
+  </li>
+</ul>
+</form>
+</body>
+</html>
+

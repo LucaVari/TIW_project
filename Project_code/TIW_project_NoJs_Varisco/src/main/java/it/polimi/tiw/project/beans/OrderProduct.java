@@ -1,6 +1,6 @@
 package it.polimi.tiw.project.beans;
 
-public class OrderProduct {
+public class OrderProduct{
     int id;
     int product_id;
     int supplier_id;

@@ -40,10 +40,10 @@ public class LoginChecker implements Filter {
 
         System.out.print("Login checker filter executing ...\n");
 
-        // java.lang.String loginpath = "/index.html";
+        // java.lang.String loginpath = "WEB-INF/login.html";
         HttpServletRequest req = (HttpServletRequest) request;
         HttpServletResponse res = (HttpServletResponse) response;
-        String loginpath = req.getServletContext().getContextPath() + "/index.html";
+        String loginpath = req.getServletContext().getContextPath() + "/WEB-INF/login.html";
 
         HttpSession s = req.getSession();
         if (s.isNew() || s.getAttribute("user") == null) {
