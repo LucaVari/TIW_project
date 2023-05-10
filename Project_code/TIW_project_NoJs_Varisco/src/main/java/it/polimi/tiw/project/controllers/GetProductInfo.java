@@ -58,37 +58,43 @@ public class GetProductInfo extends HttpServlet {
 
         //TODO: distinguere tra i vari utenti
 
-        //import cookie
         Cookie[] cookies = request.getCookies();
+        Cookie c = null;
         for (int i = 0; i < cookies.length; i++) {
-            Cookie c = cookies[i];
-            String name = c.getName();
-            value = c.getValue();
+            String name = cookies[i].getName();
+            value = cookies[i].getValue();
             if (name.equals("last_seen_product")) {
-                String[] values = value.split(",");
-                //TODO: controlla se gia presente, nel caso togli e rimetti in testa
+                String[] values = value.split("-");
+                c = cookies[i];
                 for (int j = 0; j < values.length; j++) {
                     lastSeenProducts.add(Integer.parseInt(values[j]));
                 }
-                if (lastSeenProducts.size() < 5) {
-                    lastSeenProducts.add(0, productId);
-                } else {
-                    lastSeenProducts.remove(4);
-                    lastSeenProducts.add(0, productId);
-                }
-                //convert to string adding a comma between each element
-                value = String.join("-", lastSeenProducts.stream().map(Object::toString).toArray(String[]::new));
-                c.setValue(value);
-                c.setMaxAge(5 * 24 * 60 * 60);
-                response.addCookie(c);
-            } else {
-                lastSeenProducts.add(productId);
-                value = String.join("-", lastSeenProducts.stream().map(Object::toString).toArray(String[]::new));
-                c = new Cookie("last_seen_product", value);
-                c.setMaxAge(5 * 24 * 60 * 60);
-                response.addCookie(c);
+                break;
             }
         }
+
+        //Controlla se il prodotto è già presente, nel caso lo rimuovo e lo aggiungo in testa
+        if (lastSeenProducts.contains(productId)) {
+            lastSeenProducts.remove(lastSeenProducts.indexOf(productId));
+            lastSeenProducts.add(0, productId);
+        } else if (lastSeenProducts.size() < 5) {
+            lastSeenProducts.add(0, productId);
+        } else {
+            lastSeenProducts.remove(4);
+            lastSeenProducts.add(0, productId);
+        }
+        //convert to string adding a comma between each element
+        value = String.join("-", lastSeenProducts.stream().map(Object::toString).toArray(String[]::new));
+
+        if(c!=null){
+            c.setValue(value);
+        }else{
+        c = new Cookie("last_seen_product", value);
+        }
+        c.setMaxAge(5 * 24 * 60 * 60);
+        response.addCookie(c);
+
+
 
 
         ShopProductDAO spPdr = new ShopProductDAO(connection);

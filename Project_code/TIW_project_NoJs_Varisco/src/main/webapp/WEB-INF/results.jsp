@@ -13,21 +13,22 @@
 <ul>
   <c:forEach items="${resultList}" var="product">
     <li>
-      <p><%= "PRODOTTO: " + product.product.id + "- " + product.product.name + "   - Prezzo: " + product.shopProduct.sellPrice + " $" %></p>
+      <p>PRODOTTO: ${product.product.id} - ${product.product.name}   - Prezzo: ${product.shopProduct.sell_price} $</p>
       <c:choose>
-        <c:when test="${empty MoreInfoList or MoreInfoList.shopProduct.productId != product.product.id}">
-          <form action="GetProductInfo.jsp" method="GET">
-            <input type="hidden" name="productId" value="<%= product.product.id%>">
+        <c:when test="${empty MoreInfoList or MoreInfoList.shopProduct.product_id != product.product.id}">
+          <c:url value="GetProductInfo" var="productInfo"/>
+          <form action="${productInfo}" method="GET">
+            <input type="hidden" name="productId" value="${product.product.id}">
             <input type="submit" value="Info">
           </form>
         </c:when>
         <c:otherwise>
           <c:forEach items="${MoreInfoList}" var="shop">
-            <c:if test="${shop.getShopProduct().getProductId() == product.getProduct().getId()}">
-              <p><%= "SHOP: " + shop.getSupplier().getName() + "   - Prezzo: " + shop.getShopProduct().getSellPrice() + " $" %></p>
+            <c:if test="${shop.shopProduct.product_id == product.product.id}">
+              <p>SHOP: ${shop.supplier.name}   - Prezzo: ${shop.shopProduct.sell_price} $</p>
               <form action="AddToCart.jsp" method="POST">
-                <input type="hidden" name="product_id" value="<%= shop.getShopProduct().getProductId() %>">
-                <input type="hidden" name="supplier_id" value="<%= shop.getShopProduct().getSupplierId() %>">
+                <input type="hidden" name="product_id" value="${shop.shopProduct.product_id}">
+                <input type="hidden" name="supplier_id" value="${shop.shopProduct.supplier_id}">
                 <input type="submit" value="Aggiungi al carrello">
               </form>
             </c:if>
