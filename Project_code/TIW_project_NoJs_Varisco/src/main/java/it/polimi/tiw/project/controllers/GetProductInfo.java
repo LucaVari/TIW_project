@@ -9,10 +9,7 @@ import it.polimi.tiw.project.dao.ShipPolicyDAO;
 import it.polimi.tiw.project.dao.ShopProductDAO;
 import it.polimi.tiw.project.dao.SupplierDAO;
 import it.polimi.tiw.project.utils.ConnectionHandler;
-import org.thymeleaf.TemplateEngine;
-import org.thymeleaf.context.WebContext;
-import org.thymeleaf.templatemode.TemplateMode;
-import org.thymeleaf.templateresolver.ServletContextTemplateResolver;
+
 
 import javax.servlet.RequestDispatcher;
 import javax.servlet.ServletContext;
@@ -27,15 +24,12 @@ import java.io.IOException;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.ArrayList;
-import java.util.Enumeration;
 import java.util.List;
-import java.util.Map;
 
 @WebServlet("/GetProductInfo")
 public class GetProductInfo extends HttpServlet {
     private static final long serialVersionUID = 1L;
     private Connection connection = null;
-    private TemplateEngine templateEngine;
 
     public GetProductInfo() {
         super();
@@ -44,12 +38,7 @@ public class GetProductInfo extends HttpServlet {
     @Override
     public void init() throws ServletException {
         connection = ConnectionHandler.getConnection(getServletContext());
-        ServletContext servletContext = getServletContext();
-        ServletContextTemplateResolver templateResolver = new ServletContextTemplateResolver(servletContext);
-        templateResolver.setTemplateMode(TemplateMode.HTML);
-        this.templateEngine = new TemplateEngine();
-        this.templateEngine.setTemplateResolver(templateResolver);
-        templateResolver.setSuffix(".html");
+
     }
 
 
@@ -59,7 +48,6 @@ public class GetProductInfo extends HttpServlet {
         String value = null;
 
 
-        List<CompleteShopProduct> prevResultList = (List<CompleteShopProduct>) request.getAttribute("resultList");
         try {
             productId = Integer.parseInt(request.getParameter("productId"));
         } catch (NumberFormatException | NullPointerException e) {
@@ -126,14 +114,11 @@ public class GetProductInfo extends HttpServlet {
             return;
         }
 
-        String path = "/WEB-INF/results.html";
+        String path = "/WEB-INF/results.jsp";
 
-
-        ServletContext servletContext = getServletContext();
-        WebContext ctx = new WebContext(request, response, servletContext, request.getLocale());
-        ctx.setVariable("MoreInfoList", resultList);
-        ctx.setVariable("resultList", prevResultList);
-        templateEngine.process(path, ctx, response.getWriter());
+        request.setAttribute("MoreInfoList", resultList);
+        RequestDispatcher dispatcher = request.getRequestDispatcher(path);
+        dispatcher.forward(request, response);
 
 
         /*

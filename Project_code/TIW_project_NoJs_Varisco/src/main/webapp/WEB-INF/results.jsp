@@ -13,11 +13,11 @@
 <ul>
   <c:forEach items="${resultList}" var="product">
     <li>
-      <p><%= "PRODOTTO: " + product.getProduct().getId() + "- " + product.getProduct().getName() + "   - Prezzo: " + product.getShopProduct().getSellPrice() + " $" %></p>
+      <p><%= "PRODOTTO: " + product.product.id + "- " + product.product.name + "   - Prezzo: " + product.shopProduct.sellPrice + " $" %></p>
       <c:choose>
-        <c:when test="${empty MoreInfoList or MoreInfoList.shopProduct.productId != product.getProduct().getId()}">
+        <c:when test="${empty MoreInfoList or MoreInfoList.shopProduct.productId != product.product.id}">
           <form action="GetProductInfo.jsp" method="GET">
-            <input type="hidden" name="productId" value="<%= product.getProduct().getId() %>">
+            <input type="hidden" name="productId" value="<%= product.product.id%>">
             <input type="submit" value="Info">
           </form>
         </c:when>

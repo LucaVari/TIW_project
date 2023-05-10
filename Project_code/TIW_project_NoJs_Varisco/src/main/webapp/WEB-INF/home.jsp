@@ -12,8 +12,8 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <meta http-equiv="Content-Type" content="text/html; charset=ISO-8859-1">
-  <title>Home</title>
+    <meta http-equiv="Content-Type" content="text/html; charset=ISO-8859-1">
+    <title>Home</title>
 </head>
 <jsp:include page="header.jsp"/>
 <body>
@@ -21,17 +21,19 @@
 
 <c:url value="/FindResults" var="ResultsUrl"/>
 <form method="GET" action="${ResultsUrl}">
-  <input type="search" name="keyWords" placeholder="Cerca un prodotto">
-  <input type="submit" value="Invio">
-  <p><%= request.getAttribute("errorMsg") %></p>
+    <input type="search" name="keyWords" placeholder="Cerca un prodotto">
+    <input type="submit" value="Invio">
+    <c:if test="${not empty errorMsg}">
+        <p>${errorMsg}</p>
+    </c:if>
 </form>
 
 <!--Display dei last seen products-->
 <h1>Prodotti consigliati:</h1>
-<c:forEach var="product" items="${lastSeenProducts}" >
-  <li>
-    <p c:out value="${product}" ></p>
-  </li>
+<c:forEach var="product" items="${lastSeenProducts}">
+    <li>
+        <c:out value="${product}"></c:out>
+    </li>
 </c:forEach>
 
 </body>

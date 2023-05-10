@@ -1,10 +1,7 @@
 package it.polimi.tiw.project.controllers;
 
 import it.polimi.tiw.project.utils.ConnectionHandler;
-import org.thymeleaf.TemplateEngine;
-import org.thymeleaf.context.WebContext;
-import org.thymeleaf.templatemode.TemplateMode;
-import org.thymeleaf.templateresolver.ServletContextTemplateResolver;
+
 
 import javax.servlet.RequestDispatcher;
 import javax.servlet.ServletContext;
@@ -24,7 +21,6 @@ import java.util.List;
 public class GoToHome extends HttpServlet {
     private static final long serialVersionUID = 1L;
     private Connection connection = null;
-    private TemplateEngine templateEngine;
 
 
     public GoToHome() {
@@ -33,12 +29,6 @@ public class GoToHome extends HttpServlet {
 
     public void init() throws ServletException {
         connection = ConnectionHandler.getConnection(getServletContext());
-        ServletContext servletContext = getServletContext();
-        ServletContextTemplateResolver templateResolver = new ServletContextTemplateResolver(servletContext);
-        templateResolver.setTemplateMode(TemplateMode.HTML);
-        this.templateEngine = new TemplateEngine();
-        this.templateEngine.setTemplateResolver(templateResolver);
-        templateResolver.setSuffix(".html");
     }
 
     public void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
@@ -67,13 +57,10 @@ public class GoToHome extends HttpServlet {
 
          */
 
-
-
-        ServletContext servletContext = getServletContext();
-        final WebContext ctx = new WebContext(request, response, servletContext, request.getLocale());
-        ctx.setVariable("lastSeenProducts", lastSeenProducts);
-        String path = "/WEB-INF/home.html";
-        templateEngine.process(path, ctx, response.getWriter());
+        request.setAttribute("lastSeenProducts", lastSeenProducts);
+        String path = "/WEB-INF/home.jsp";
+        RequestDispatcher dispatcher = request.getRequestDispatcher(path);
+        dispatcher.forward(request, response);
     }
 
 

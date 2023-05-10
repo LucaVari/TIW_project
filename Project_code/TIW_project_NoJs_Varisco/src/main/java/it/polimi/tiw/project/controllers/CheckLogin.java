@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.sql.Connection;
+import javax.servlet.RequestDispatcher;
 import javax.servlet.ServletContext;
 import javax.servlet.ServletException;
 import javax.servlet.UnavailableException;
@@ -17,11 +18,6 @@ import javax.servlet.http.HttpSession;
 import it.polimi.tiw.project.utils.ConnectionHandler;
 
 import org.apache.commons.lang.StringEscapeUtils;
-import org.thymeleaf.TemplateEngine;
-import org.thymeleaf.context.WebContext;
-import org.thymeleaf.templatemode.TemplateMode;
-import org.thymeleaf.templateresolver.ServletContextTemplateResolver;
-
 
 import it.polimi.tiw.project.dao.UserDAO;
 import it.polimi.tiw.project.beans.User;
@@ -31,7 +27,6 @@ import it.polimi.tiw.project.beans.User;
 public class CheckLogin extends HttpServlet {
     private static final long serialVersionUID = 1L;
     private Connection connection = null;
-    private TemplateEngine templateEngine;
 
     public CheckLogin() {
         super();
@@ -40,12 +35,6 @@ public class CheckLogin extends HttpServlet {
 
     public void init() throws ServletException {
         connection = ConnectionHandler.getConnection(getServletContext());
-        ServletContext servletContext = getServletContext();
-        ServletContextTemplateResolver templateResolver = new ServletContextTemplateResolver(servletContext);
-        templateResolver.setTemplateMode(TemplateMode.HTML);
-        this.templateEngine = new TemplateEngine();
-        this.templateEngine.setTemplateResolver(templateResolver);
-        templateResolver.setSuffix(".html");
     }
 
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -82,16 +71,14 @@ public class CheckLogin extends HttpServlet {
         }
         String path;
         if (u == null) {
-            ServletContext servletContext = getServletContext();
-            final WebContext ctx = new WebContext(request, response, servletContext, request.getLocale());
-            ctx.setVariable("errorMsg", "Incorrect username or password");
-            path = "/WEB-INF/login.html";
-            templateEngine.process(path, ctx, response.getWriter());
+            path = "/login.jsp";
+            request.setAttribute("errorMsg", "Incorrect username or password");
+            RequestDispatcher dispatcher = request.getRequestDispatcher(path);
+            dispatcher.forward(request, response);
         } else {
             request.getSession().setAttribute("user", u);
             path = getServletContext().getContextPath() + "/GoToHome";
             response.sendRedirect(path);
-
         }
     }
 

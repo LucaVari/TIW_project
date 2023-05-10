@@ -10,10 +10,7 @@ import it.polimi.tiw.project.dao.ShopProductDAO;
 import it.polimi.tiw.project.dao.SupplierDAO;
 import it.polimi.tiw.project.utils.ConnectionHandler;
 import org.apache.commons.lang.StringEscapeUtils;
-import org.thymeleaf.TemplateEngine;
-import org.thymeleaf.context.WebContext;
-import org.thymeleaf.templatemode.TemplateMode;
-import org.thymeleaf.templateresolver.ServletContextTemplateResolver;
+
 
 import javax.servlet.RequestDispatcher;
 import javax.servlet.ServletContext;
@@ -34,7 +31,6 @@ import java.util.List;
 public class FindResults extends HttpServlet {
     private static final long serialVersionUID = 1L;
     private Connection connection = null;
-    private TemplateEngine templateEngine;
 
 
     public FindResults() {
@@ -43,12 +39,7 @@ public class FindResults extends HttpServlet {
 
     public void init() throws UnavailableException {
         connection = ConnectionHandler.getConnection(getServletContext());
-        ServletContext servletContext = getServletContext();
-        ServletContextTemplateResolver templateResolver = new ServletContextTemplateResolver(servletContext);
-        templateResolver.setTemplateMode(TemplateMode.HTML);
-        this.templateEngine = new TemplateEngine();
-        this.templateEngine.setTemplateResolver(templateResolver);
-        templateResolver.setSuffix(".html");
+
     }
 
     public void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException, ServletException {
@@ -60,12 +51,19 @@ public class FindResults extends HttpServlet {
             if(keyWords == null || keyWords.isEmpty())
                 throw new Exception("Write something");
         }catch (Exception e) {
-            ServletContext servletContext = getServletContext();
-            final WebContext ctx = new WebContext(request, response, servletContext, request.getLocale());
-            ctx.setVariable("errorMsg", "Insert a valid key word");
-            String path = "/WEB-INF/home.html";
-            templateEngine.process(path, ctx, response.getWriter());
+            //TODO: è corretto riutilizzare goToHome per ricaricare i cookie della pagina?
+
+            request.setAttribute("errorMsg", "Insert something");
+            GoToHome goToHome = new GoToHome();
+            goToHome.doGet(request, response);
             return;
+            /*
+            String path = "/WEB-INF/home.jsp";
+            RequestDispatcher dispatcher = request.getRequestDispatcher(path);
+            dispatcher.forward(request, response);
+            return;
+
+             */
         }
 
         ProcuctDAO prd = new ProcuctDAO(connection);
@@ -79,11 +77,16 @@ public class FindResults extends HttpServlet {
 
         //check if products is empty
         if(products == null || products.isEmpty()){
-            ServletContext servletContext = getServletContext();
-            final WebContext ctx = new WebContext(request, response, servletContext, request.getLocale());
-            ctx.setVariable("errorMsg", "No products found");
-            String path = getServletContext().getContextPath() + "/GoToHome";
-            response.sendRedirect(path);
+            request.setAttribute("errorMsg", "no products found, try with another keyword");
+            /*
+            String path = "/WEB-INF/home.jsp";
+            RequestDispatcher dispatcher = request.getRequestDispatcher(path);
+            dispatcher.forward(request, response);
+             */
+
+            //go to home page //TODO: è corretto riutilizzare goToHome per ricaricare i cookie della pagina?
+            GoToHome goToHome = new GoToHome();
+            goToHome.doGet(request, response);
             return;
         }
 
@@ -113,13 +116,11 @@ public class FindResults extends HttpServlet {
 
         }
 
-        String path = "/WEB-INF/results.html";
-        //request.setAttribute("resultList", resultList);
+        String path = "/WEB-INF/results.jsp";
+        request.setAttribute("resultList", resultList);
+        RequestDispatcher dispatcher = request.getRequestDispatcher(path);
+        dispatcher.forward(request, response);
 
-        ServletContext servletContext = getServletContext();
-        final WebContext ctx = new WebContext(request, response, servletContext, request.getLocale());
-        ctx.setVariable("resultList", resultList);
-        templateEngine.process(path, ctx, response.getWriter());
     }
 
     public void destroy() {
