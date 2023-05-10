@@ -77,6 +77,17 @@ public class FindResults extends HttpServlet {
             return;
         }
 
+        //check if products is empty
+        if(products == null || products.isEmpty()){
+            ServletContext servletContext = getServletContext();
+            final WebContext ctx = new WebContext(request, response, servletContext, request.getLocale());
+            ctx.setVariable("errorMsg", "No products found");
+            String path = getServletContext().getContextPath() + "/GoToHome";
+            response.sendRedirect(path);
+            return;
+        }
+
+
         ShopProductDAO spPdr = new ShopProductDAO(connection);
         SupplierDAO sup = new SupplierDAO(connection);
         ShipPolicyDAO shPol = new ShipPolicyDAO(connection);
@@ -103,11 +114,11 @@ public class FindResults extends HttpServlet {
         }
 
         String path = "/WEB-INF/results.html";
-        request.setAttribute("resultList", resultList);
-
+        //request.setAttribute("resultList", resultList);
 
         ServletContext servletContext = getServletContext();
         final WebContext ctx = new WebContext(request, response, servletContext, request.getLocale());
+        ctx.setVariable("resultList", resultList);
         templateEngine.process(path, ctx, response.getWriter());
     }
 

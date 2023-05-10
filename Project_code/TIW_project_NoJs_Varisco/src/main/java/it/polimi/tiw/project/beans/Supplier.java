@@ -1,5 +1,7 @@
 package it.polimi.tiw.project.beans;
 
+import java.util.List;
+
 public class Supplier {
     int id;
     String name;

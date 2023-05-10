@@ -14,6 +14,7 @@ import javax.servlet.http.HttpServletResponse;
 
 /**
  * Servlet Filter implementation class checker
+ * TODO: aggiungi a tutte le pagine
  */
 
 public class LoginChecker implements Filter {
