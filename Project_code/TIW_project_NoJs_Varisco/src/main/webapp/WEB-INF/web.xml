@@ -31,11 +31,9 @@
     </filter>
     <filter-mapping>
         <filter-name>LoginChecker</filter-name>
-        <url-pattern>/GoToHome</url-pattern>
         <url-pattern>/Logout</url-pattern>
-        <url-pattern>/FindResults</url-pattern>
     </filter-mapping>
     <welcome-file-list>
-        <welcome-file>login.jsp</welcome-file>
+        <welcome-file>GoToHome</welcome-file>
     </welcome-file-list>
 </web-app>

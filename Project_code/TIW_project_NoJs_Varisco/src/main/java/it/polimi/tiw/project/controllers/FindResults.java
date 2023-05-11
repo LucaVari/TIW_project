@@ -51,19 +51,17 @@ public class FindResults extends HttpServlet {
             if(keyWords == null || keyWords.isEmpty())
                 throw new Exception("Write something");
         }catch (Exception e) {
-            //TODO: è corretto riutilizzare goToHome per ricaricare i cookie della pagina?
 
-            request.setAttribute("errorMsg", "Insert something");
-            GoToHome goToHome = new GoToHome();
-            goToHome.doGet(request, response);
-            return;
-            /*
-            String path = "/WEB-INF/home.jsp";
-            RequestDispatcher dispatcher = request.getRequestDispatcher(path);
-            dispatcher.forward(request, response);
+            //String ctxpath = getServletContext().getContextPath();
+            // String path = ctxpath + "/GoToHome";
+            //request.setAttribute("errorMsg", "Insert something");
+            //response.sendRedirect(path);
+
+            //GoToHome goToHome = new GoToHome();
+            //goToHome.doGet(request, response);
+            response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Insert something");
             return;
 
-             */
         }
 
         ProcuctDAO prd = new ProcuctDAO(connection);
@@ -77,17 +75,14 @@ public class FindResults extends HttpServlet {
 
         //check if products is empty
         if(products == null || products.isEmpty()){
-            request.setAttribute("errorMsg", "no products found, try with another keyword");
             /*
             String path = "/WEB-INF/home.jsp";
             RequestDispatcher dispatcher = request.getRequestDispatcher(path);
             dispatcher.forward(request, response);
              */
-
-            //go to home page //TODO: è corretto riutilizzare goToHome per ricaricare i cookie della pagina?
-            GoToHome goToHome = new GoToHome();
-            goToHome.doGet(request, response);
+            response.sendError(HttpServletResponse.SC_BAD_REQUEST, "no products found, try with another keyword");
             return;
+
         }
 
 
@@ -117,6 +112,7 @@ public class FindResults extends HttpServlet {
         }
 
         String path = "/WEB-INF/results.jsp";
+        request.setAttribute("keyWords", keyWords);
         request.setAttribute("resultList", resultList);
         RequestDispatcher dispatcher = request.getRequestDispatcher(path);
         dispatcher.forward(request, response);

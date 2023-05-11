@@ -86,15 +86,13 @@ public class GetProductInfo extends HttpServlet {
         //convert to string adding a comma between each element
         value = String.join("-", lastSeenProducts.stream().map(Object::toString).toArray(String[]::new));
 
-        if(c!=null){
+        if (c != null) {
             c.setValue(value);
-        }else{
-        c = new Cookie("last_seen_product", value);
+        } else {
+            c = new Cookie("last_seen_product", value);
         }
         c.setMaxAge(5 * 24 * 60 * 60);
         response.addCookie(c);
-
-
 
 
         ShopProductDAO spPdr = new ShopProductDAO(connection);
@@ -120,28 +118,25 @@ public class GetProductInfo extends HttpServlet {
             return;
         }
 
-        String path = "/WEB-INF/results.jsp";
 
+        String path = "/FindResults";
+        //request.setAttribute("keyWords", request.getParameter("keyWords"));
         request.setAttribute("MoreInfoList", resultList);
+        String keyWord = request.getParameter("keyWord");
+        request.setAttribute("keyWord", keyWord);
+
         RequestDispatcher dispatcher = request.getRequestDispatcher(path);
         dispatcher.forward(request, response);
 
 
-        /*
-        ServletContext servletContext = getServletContext();
-        WebContext ctx = new WebContext(request, response, servletContext, request.getLocale());
-        String previousContext = (String) ctx.getSession().getAttribute("previousContext");
-        ctx.setVariable("MoreInfoList", resultList);
-        String html = templateEngine.process(path, ctx);
-        response.getWriter().println(html);
-        */
+    }
 
-        /*
-        request.setAttribute("MoreInfoList", resultList);
-        RequestDispatcher dispatcher = request.getRequestDispatcher(path);
-        dispatcher.forward(request, response);
-         */
-
+    public void destroy() {
+        try {
+            ConnectionHandler.closeConnection(connection);
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
     }
 }
 

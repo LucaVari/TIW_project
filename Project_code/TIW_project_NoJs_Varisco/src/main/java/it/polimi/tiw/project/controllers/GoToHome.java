@@ -4,14 +4,11 @@ import it.polimi.tiw.project.utils.ConnectionHandler;
 
 
 import javax.servlet.RequestDispatcher;
-import javax.servlet.ServletContext;
 import javax.servlet.ServletException;
-import javax.servlet.UnavailableException;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.*;
 import java.io.IOException;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
@@ -48,6 +45,7 @@ public class GoToHome extends HttpServlet {
                 }
             }
         }
+
 
 
         /*
