@@ -10,7 +10,9 @@
 <head>
     <title>Cart</title>
 </head>
+<jsp:include page="header.jsp"/>
 <body>
+
 
 <h6>Cart</h6>
 

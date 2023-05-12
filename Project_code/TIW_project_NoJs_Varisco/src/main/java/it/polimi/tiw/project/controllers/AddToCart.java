@@ -17,7 +17,7 @@ public class AddToCart extends HttpServlet {
         super();
     }
 
-    public void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+    public void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         int productId;
         int supplierId;
         int quantity;

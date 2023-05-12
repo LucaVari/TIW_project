@@ -12,6 +12,7 @@
 
 
 <c:if test="${not empty MoreInfoList}">
+        <img width="300" src="data:image/jpeg;base64,${MoreInfoList.product.image}"/>
     <c:forEach items="${MoreInfoList}" var="shop">
         <p>SHOP: ${shop.supplier.name} - Prezzo: ${shop.shopProduct.sell_price} $</p>
 

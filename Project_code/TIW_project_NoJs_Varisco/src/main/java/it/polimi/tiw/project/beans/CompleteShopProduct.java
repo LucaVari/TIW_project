@@ -6,7 +6,16 @@ public class CompleteShopProduct {
     Product product;
     Supplier supplier;
     ShopProduct shopProduct;
+    int quantity;
     List<ShipPolicy> shipPolicies;
+
+    public int getQuantity() {
+        return quantity;
+    }
+
+    public void setQuantity(int quantity) {
+        this.quantity = quantity;
+    }
 
     public Product getProduct() {
         return product;
