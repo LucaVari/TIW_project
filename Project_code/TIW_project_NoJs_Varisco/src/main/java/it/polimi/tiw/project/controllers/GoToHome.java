@@ -1,12 +1,16 @@
 package it.polimi.tiw.project.controllers;
 
+import it.polimi.tiw.project.beans.ShopProduct;
+import it.polimi.tiw.project.dao.ShopProductDAO;
 import it.polimi.tiw.project.utils.ConnectionHandler;
-
 
 import javax.servlet.RequestDispatcher;
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
-import javax.servlet.http.*;
+import javax.servlet.http.Cookie;
+import javax.servlet.http.HttpServlet;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -29,7 +33,7 @@ public class GoToHome extends HttpServlet {
     }
 
     public void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-        List<Integer> lastSeenProducts = new ArrayList<>();
+        List<Integer> lastSeenProductsId = new ArrayList<>();
 
 
         //get cookie and turn it into a list
@@ -38,24 +42,51 @@ public class GoToHome extends HttpServlet {
             Cookie c = cookies[i];
             String name = c.getName();
             String value = c.getValue();
-            if (name.equals("last_seen_product")) {
+            if (name.equals("last_seen_products_id")) {
                 String[] values = value.split("-");
                 for (int j = 0; j < values.length; j++) {
-                    lastSeenProducts.add(Integer.parseInt(values[j]));
+                    lastSeenProductsId.add(Integer.parseInt(values[j]));
                 }
             }
         }
 
 
+        //fill a product list by getting the products from the db
+        List<ShopProduct> showCaseProducts = new ArrayList<>();
 
-        /*
-        while (lastSeenProducts.size() < 5) {
-            //todo: prendi prodotto scontato
+        //for every shop product in the list, get the product from the db
+        ShopProductDAO shopProductDAO = new ShopProductDAO(connection);
+        for (int i = 0; i < lastSeenProductsId.size(); i++) {
+            try {
+                ShopProduct shopProduct = shopProductDAO.getShopProductByIdMinSellPrice(lastSeenProductsId.get(i));
+                showCaseProducts.add(shopProduct);
+            } catch (SQLException e) {
+                e.printStackTrace();
+                response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Not possible to recover products");
+            }
         }
 
-         */
 
-        request.setAttribute("lastSeenProducts", lastSeenProducts);
+        //complete the list with product from getShopProductsOrderByDiscount
+        if (showCaseProducts.size() < 5) {
+            try {
+                List<ShopProduct> shopProducts = shopProductDAO.getShopProductsOrderByDiscount();
+                for (int i = 0; i < shopProducts.size(); i++) {
+                    if (!lastSeenProductsId.contains(shopProducts.get(i).getProduct().getId())) {
+                        showCaseProducts.add(shopProducts.get(i));
+                    }
+                    if(showCaseProducts.size() == 5) {
+                        break;
+                    }
+                }
+            } catch (SQLException e) {
+                e.printStackTrace();
+                response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Not possible to recover products");
+            }
+        }
+
+
+        request.setAttribute("showCaseProducts", showCaseProducts);
         String path = "/WEB-INF/home.jsp";
         RequestDispatcher dispatcher = request.getRequestDispatcher(path);
         dispatcher.forward(request, response);

@@ -1,20 +1,15 @@
 package it.polimi.tiw.project.controllers;
 
-import it.polimi.tiw.project.beans.CompleteShopProduct;
 import it.polimi.tiw.project.beans.Product;
 import it.polimi.tiw.project.beans.ShipPolicy;
 import it.polimi.tiw.project.beans.ShopProduct;
-import it.polimi.tiw.project.dao.ProcuctDAO;
-import it.polimi.tiw.project.dao.ShipPolicyDAO;
+import it.polimi.tiw.project.dao.ProductDAO;
 import it.polimi.tiw.project.dao.ShopProductDAO;
 import it.polimi.tiw.project.dao.SupplierDAO;
 import it.polimi.tiw.project.utils.ConnectionHandler;
 
-
 import javax.servlet.RequestDispatcher;
-import javax.servlet.ServletContext;
 import javax.servlet.ServletException;
-import javax.servlet.UnavailableException;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServlet;
@@ -26,25 +21,23 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
-@WebServlet("/GetProductInfo")
-public class GetProductInfo extends HttpServlet {
+@WebServlet("/GetMoreInfo")
+public class GetMoreInfo extends HttpServlet {
     private static final long serialVersionUID = 1L;
     private Connection connection = null;
 
-    public GetProductInfo() {
+    public GetMoreInfo() {
         super();
     }
 
     @Override
     public void init() throws ServletException {
         connection = ConnectionHandler.getConnection(getServletContext());
-
     }
 
 
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         int productId;
-        List<Integer> lastSeenProducts = new ArrayList<>();
         String value = null;
 
 
@@ -56,6 +49,53 @@ public class GetProductInfo extends HttpServlet {
         }
 
 
+        setAsSeen(request, response, productId);
+
+        ProductDAO pdr = new ProductDAO(connection);
+        Product specificProduct;
+        try {
+            specificProduct = pdr.getProductById(productId);
+        } catch (SQLException e) {
+            response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Not possible to recover product");
+            return;
+        }
+
+        ShopProductDAO spPdr = new ShopProductDAO(connection);
+        List<ShopProduct> supplierList;
+
+
+        try {
+            supplierList = spPdr.getAllSupplier(productId);
+        } catch (SQLException e) {
+            response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Not possible to recover shop products");
+            return;
+        }
+
+        request.setAttribute("supplierList", supplierList);
+        request.setAttribute("specificProduct", specificProduct);
+
+
+        String keyWord = request.getParameter("keyWords");
+        String path = null;
+
+        //check if keyWord attribute is null
+        if (keyWord == null || keyWord.equals("")) {
+            path = "/WEB-INF/result.jsp";
+
+        } else {
+            path = "/FindResults";
+            request.setAttribute("keyWords", keyWord);
+        }
+
+        RequestDispatcher dispatcher = request.getRequestDispatcher(path);
+        dispatcher.forward(request, response);
+
+
+    }
+
+    private void setAsSeen(HttpServletRequest request, HttpServletResponse response, int productId) {
+        String value;
+        List<Integer> lastSeenProducts = new ArrayList<>();
         //TODO: distinguere tra i vari utenti
 
         Cookie[] cookies = request.getCookies();
@@ -63,7 +103,7 @@ public class GetProductInfo extends HttpServlet {
         for (int i = 0; i < cookies.length; i++) {
             String name = cookies[i].getName();
             value = cookies[i].getValue();
-            if (name.equals("last_seen_product")) {
+            if (name.equals("last_seen_products_id")) {
                 String[] values = value.split("-");
                 c = cookies[i];
                 for (int j = 0; j < values.length; j++) {
@@ -89,46 +129,10 @@ public class GetProductInfo extends HttpServlet {
         if (c != null) {
             c.setValue(value);
         } else {
-            c = new Cookie("last_seen_product", value);
+            c = new Cookie("last_seen_products_id", value);
         }
         c.setMaxAge(5 * 24 * 60 * 60);
         response.addCookie(c);
-
-
-        ShopProductDAO spPdr = new ShopProductDAO(connection);
-        SupplierDAO sup = new SupplierDAO(connection);
-        ShipPolicyDAO shPol = new ShipPolicyDAO(connection);
-        List<CompleteShopProduct> resultList = new ArrayList<>();
-        List<ShopProduct> shopProducts = new ArrayList<>();
-        CompleteShopProduct completeShopProduct = null;
-        List<ShipPolicy> shipPolicies = null;
-
-        try {
-            shopProducts = spPdr.getProductsByProductId(productId);
-            completeShopProduct = new CompleteShopProduct();
-            for (ShopProduct p : shopProducts) {
-                completeShopProduct = new CompleteShopProduct();
-                completeShopProduct.setShopProduct(p);
-                completeShopProduct.setSupplier(sup.getSupplierById(p.getSupplier_id()));
-                completeShopProduct.setShipPolicies(shPol.getShipPoliciesBySuppId(p.getSupplier_id()));
-                resultList.add(completeShopProduct);
-            }
-        } catch (SQLException e) {
-            response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Not possible to recover shop products");
-            return;
-        }
-
-
-        String path = "/FindResults";
-        //request.setAttribute("keyWords", request.getParameter("keyWords"));
-        request.setAttribute("MoreInfoList", resultList);
-        String keyWord = request.getParameter("keyWord");
-        request.setAttribute("keyWord", keyWord);
-
-        RequestDispatcher dispatcher = request.getRequestDispatcher(path);
-        dispatcher.forward(request, response);
-
-
     }
 
     public void destroy() {
@@ -139,5 +143,4 @@ public class GetProductInfo extends HttpServlet {
         }
     }
 }
-
 

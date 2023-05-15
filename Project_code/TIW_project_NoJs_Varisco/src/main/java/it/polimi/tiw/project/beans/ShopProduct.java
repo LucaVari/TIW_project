@@ -1,25 +1,28 @@
 package it.polimi.tiw.project.beans;
 
+import java.util.List;
+
 public class ShopProduct {
-    int product_id;
-    int supplier_id;
+    Product product;
+    Supplier supplier;
     double list_price;
     double sell_price;
 
-    public int getProduct_id() {
-        return product_id;
+    public Product getProduct() {
+        return product;
     }
 
-    public void setProduct_id(int product_id) {
-        this.product_id = product_id;
+    public void setProduct(Product product) {
+        this.product = product;
     }
 
-    public int getSupplier_id() {
-        return supplier_id;
+
+    public Supplier getSupplier() {
+        return supplier;
     }
 
-    public void setSupplier_id(int supplier_id) {
-        this.supplier_id = supplier_id;
+    public void setSupplier(Supplier supplier) {
+        this.supplier = supplier;
     }
 
     public double getList_price() {

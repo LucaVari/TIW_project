@@ -1,23 +1,19 @@
 package it.polimi.tiw.project.controllers;
 
 import java.io.IOException;
-import java.sql.DriverManager;
+import java.io.Serial;
 import java.sql.SQLException;
 import java.sql.Connection;
 import javax.servlet.RequestDispatcher;
-import javax.servlet.ServletContext;
 import javax.servlet.ServletException;
-import javax.servlet.UnavailableException;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.HttpSession;
-
-
-import it.polimi.tiw.project.utils.ConnectionHandler;
 
 import org.apache.commons.lang.StringEscapeUtils;
+
+import it.polimi.tiw.project.utils.ConnectionHandler;
 
 import it.polimi.tiw.project.dao.UserDAO;
 import it.polimi.tiw.project.beans.User;
@@ -25,6 +21,7 @@ import it.polimi.tiw.project.beans.User;
 
 @WebServlet("/CheckLogin")
 public class CheckLogin extends HttpServlet {
+    @Serial
     private static final long serialVersionUID = 1L;
     private Connection connection = null;
 
@@ -38,7 +35,7 @@ public class CheckLogin extends HttpServlet {
     }
 
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
-            throws ServletException, IOException {
+            throws IOException {
         // TODO Auto-generated method stub
         response.getWriter().append("Served at: ").append(request.getContextPath());
     }
@@ -46,8 +43,8 @@ public class CheckLogin extends HttpServlet {
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
 
-        String mail = null;
-        String pwd = null;
+        String mail;
+        String pwd;
 
         try {
             mail = StringEscapeUtils.escapeJava(request.getParameter("mail"));
@@ -61,7 +58,8 @@ public class CheckLogin extends HttpServlet {
         }
 
         UserDAO usr = new UserDAO(connection);
-        User u = null;
+        User u;
+
         try {
             u = usr.checkCredentials(mail, pwd);
         } catch (SQLException e) {

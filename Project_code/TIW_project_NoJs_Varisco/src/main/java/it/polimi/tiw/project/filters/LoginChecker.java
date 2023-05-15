@@ -19,9 +19,6 @@ import javax.servlet.http.HttpServletResponse;
 
 public class LoginChecker implements Filter {
 
-    /**
-     * Default constructor.
-     */
     public LoginChecker() {
         // TODO Auto-generated constructor stub
     }

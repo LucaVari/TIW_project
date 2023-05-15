@@ -7,6 +7,15 @@ public class Supplier {
     String name;
     int rating;
     Double free_ship;
+    List<ShipPolicy> shipPolicies;
+
+    public List<ShipPolicy> getShipPolicies() {
+        return shipPolicies;
+    }
+
+    public void setShipPolicies(List<ShipPolicy> shipPolicies) {
+        this.shipPolicies = shipPolicies;
+    }
 
     public int getId() {
         return id;

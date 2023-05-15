@@ -1,13 +1,8 @@
 package it.polimi.tiw.project.controllers;
 
-import it.polimi.tiw.project.beans.CompleteShopProduct;
-import it.polimi.tiw.project.beans.Product;
-import it.polimi.tiw.project.beans.ShipPolicy;
+
 import it.polimi.tiw.project.beans.ShopProduct;
-import it.polimi.tiw.project.dao.ProcuctDAO;
-import it.polimi.tiw.project.dao.ShipPolicyDAO;
 import it.polimi.tiw.project.dao.ShopProductDAO;
-import it.polimi.tiw.project.dao.SupplierDAO;
 import it.polimi.tiw.project.utils.ConnectionHandler;
 import org.apache.commons.lang.StringEscapeUtils;
 
@@ -51,30 +46,23 @@ public class FindResults extends HttpServlet {
             if(keyWords == null || keyWords.isEmpty())
                 throw new Exception("Write something");
         }catch (Exception e) {
-
-            //String ctxpath = getServletContext().getContextPath();
-            // String path = ctxpath + "/GoToHome";
-            //request.setAttribute("errorMsg", "Insert something");
-            //response.sendRedirect(path);
-
-            //GoToHome goToHome = new GoToHome();
-            //goToHome.doGet(request, response);
             response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Insert something");
             return;
-
         }
 
-        ProcuctDAO prd = new ProcuctDAO(connection);
-        List<Product> products = null;
+
+        ShopProductDAO spPdr = new ShopProductDAO(connection);
+        List<ShopProduct> resultList = new ArrayList<>();
+
         try{
-            products = prd.getProductsByKeyWordsOrderByMinSellPrice(keyWords);
+            resultList = spPdr.getShopProductsByKeyWordsOrderByMinSellPrice(keyWords);
         } catch (SQLException e){
             response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Not possible to recover products");
             return;
         }
 
         //check if products is empty
-        if(products == null || products.isEmpty()){
+        if(resultList == null || resultList.isEmpty()){
             /*
             String path = "/WEB-INF/home.jsp";
             RequestDispatcher dispatcher = request.getRequestDispatcher(path);
@@ -86,32 +74,7 @@ public class FindResults extends HttpServlet {
         }
 
 
-        ShopProductDAO spPdr = new ShopProductDAO(connection);
-        SupplierDAO sup = new SupplierDAO(connection);
-        ShipPolicyDAO shPol = new ShipPolicyDAO(connection);
-        List<CompleteShopProduct> resultList = new ArrayList<>();
-        ShopProduct shopProduct = null;
-        CompleteShopProduct completeShopProduct = null;
-        List<ShipPolicy> shipPolicies = null;
-        for (Product p : products) {
-            try {
-
-                shopProduct = spPdr.getCheapestProductByProductId(p.getId());
-                completeShopProduct = new CompleteShopProduct();
-                completeShopProduct.setProduct(p);
-                completeShopProduct.setShopProduct(shopProduct);
-                completeShopProduct.setSupplier(sup.getSupplierById(shopProduct.getSupplier_id()));
-                completeShopProduct.setShipPolicies(shPol.getShipPoliciesBySuppId(shopProduct.getSupplier_id()));
-
-                resultList.add(completeShopProduct);
-            } catch (SQLException e) {
-                response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Not possible to recover shop products");
-                return;
-            }
-
-        }
-
-        String path = "/WEB-INF/results.jsp";
+        String path = "/WEB-INF/result.jsp";
         request.setAttribute("keyWords", keyWords);
         request.setAttribute("resultList", resultList);
         RequestDispatcher dispatcher = request.getRequestDispatcher(path);

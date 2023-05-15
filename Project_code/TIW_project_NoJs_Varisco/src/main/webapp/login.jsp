@@ -6,7 +6,7 @@
 <html>
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=ISO-8859-1">
-    <title>TIW project</title>
+    <title>Login page</title>
 </head>
 <body>
 <h1>TIW project - Esercizio 5</h1>
@@ -30,6 +30,7 @@
         </form>
     </c:when>
     <c:otherwise>
+            <!-- TODO: maybe in a servlet? -->
         <%
             String path = "/GoToHome";
             String url = request.getServletContext().getContextPath() + path;

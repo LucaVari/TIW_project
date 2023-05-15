@@ -14,7 +14,7 @@ public class UserDAO {
     }
 
     public User checkCredentials(String mail, String pwd) throws SQLException {
-        String query = "SELECT  id, mail, name, surname, password, addr_country, addr_city, addr_cap, addr_street FROM user  WHERE mail = ? AND password =?";
+        String query = "SELECT  * FROM user  WHERE mail = ? AND password =?";
         try (PreparedStatement pstatement = con.prepareStatement(query);) {
             pstatement.setString(1, mail);
             pstatement.setString(2, pwd);
