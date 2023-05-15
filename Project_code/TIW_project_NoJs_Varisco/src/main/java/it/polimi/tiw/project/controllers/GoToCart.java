@@ -69,9 +69,9 @@ public class GoToCart extends HttpServlet {
                 response.sendError(HttpServletResponse.SC_BAD_GATEWAY, "Failure in supplier retrieval");
             }
             supplierCart.setSupplier(supplier);
-            List<OrderedProduct> products = new ArrayList<>();
+            List<CartProduct> products = new ArrayList<>();
             for (int j = 1; j < cartValue.length; j += 2) {
-                OrderedProduct product = new OrderedProduct();
+                CartProduct product = new CartProduct();
                 ShopProduct shopProduct = new ShopProduct();
                 product.setAmount(Integer.parseInt(cartValue[j + 1]));
                 shopProduct = shPdr.getShopProductById(Integer.parseInt(cartValue[j]), sup_id);
@@ -102,7 +102,7 @@ public class GoToCart extends HttpServlet {
         for (SupplierCart sup : cart) {
             float total = 0;
             int quantity = 0;
-            for (OrderedProduct prod : sup.getItems()) {
+            for (CartProduct prod : sup.getItems()) {
                 quantity += prod.getAmount();
                 int currAmount = prod.getAmount();
                 float currPrice = (float)prod.getShopProduct().getSell_price();

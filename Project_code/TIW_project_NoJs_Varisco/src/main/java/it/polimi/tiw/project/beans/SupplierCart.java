@@ -4,7 +4,7 @@ import java.util.List;
 
 public class SupplierCart {
     Supplier supplier;
-    List<OrderedProduct> items;
+    List<CartProduct> items;
     float total;
     float ship_cost;
 
@@ -16,11 +16,11 @@ public class SupplierCart {
         this.supplier = suppliers;
     }
 
-    public List<OrderedProduct> getItems() {
+    public List<CartProduct> getItems() {
         return items;
     }
 
-    public void setItems(List<OrderedProduct> items) {
+    public void setItems(List<CartProduct> items) {
         this.items = items;
     }
 

@@ -1,8 +1,6 @@
 package it.polimi.tiw.project.beans;
 
-import it.polimi.tiw.project.dao.SupplierDAO;
-
-public class OrderedProduct{
+public class CartProduct {
     private ShopProduct shopProduct;
     int amount;
 
