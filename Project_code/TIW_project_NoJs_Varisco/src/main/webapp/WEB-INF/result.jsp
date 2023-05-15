@@ -24,7 +24,7 @@
                     <p>Gratis se superi ${supp.supplier.free_ship}</p>
                 </ul>
                 <c:url value="AddToCart" var="addToCartUrl"/>
-                <form action="${addToCartUrl}" method="POST">
+                <form action="${addToCartUrl}" method="GET">
                     <input type="hidden" name="product_id" value="${specificProduct.id}">
                     <input type="hidden" name="supplier_id" value="${supp.supplier.id}">
                     <input type="number" name="quantity" value="1">

@@ -226,4 +226,43 @@ public class ShopProductDAO{
     }
 
 
+    public ShopProduct getShopProductById(int prodId, int supId) {
+        ShopProduct shopProduct = null;
+        String query = "SELECT * FROM shop_product WHERE product_id LIKE ? AND supplier_id LIKE ?";
+        ResultSet result = null;
+        PreparedStatement pstatement = null;
+        try{
+            pstatement = con.prepareStatement(query);
+            pstatement.setInt(1, prodId);
+            pstatement.setInt(2, supId);
+            result = pstatement.executeQuery();
+            if (!result.isBeforeFirst()) // no results
+                return null;
+            else {
+                while (result.next()) {
+                    shopProduct = new ShopProduct();
+                    shopProduct.setSell_price(result.getDouble("sell_price"));
+                    shopProduct.setList_price(result.getDouble("list_price"));
+                    ProductDAO prod = new ProductDAO(con);
+                    Product product = new Product();
+                    product = prod.getProductById(prodId);
+                    shopProduct.setProduct(product);
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        } finally {
+            try {
+                result.close();
+            } catch (Exception e1) {
+                e1.printStackTrace();
+            }
+            try {
+                pstatement.close();
+            } catch (Exception e2) {
+                e2.printStackTrace();
+            }
+        }
+        return shopProduct;
+    }
 }

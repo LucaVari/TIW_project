@@ -46,48 +46,61 @@ public class AddToCart extends HttpServlet {
 
         //if cookie doesn't exist, create it
         if (cartCookie == null) {
-            String value = productId + "-" + supplierId + "-" + quantity + "_";
+            String value = supplierId + "-" + productId + "-" + quantity + "_";
             cartCookie = new Cookie("cart", value);
-        }else {
+        } else {
             //get value of cookie
-            String value = cartCookie.getValue();
-            String[] values = value.split("_");
-            //check if the product is already in the cart
-            for (int i = 0; i < values.length; i++) {
-                String[] productInfo = values[i].split("-");
-                int currentProductId = Integer.parseInt(productInfo[0]);
-                int currentSupplierId = Integer.parseInt(productInfo[1]);
-                int currentQuantity = Integer.parseInt(productInfo[2]);
-                if (currentProductId == productId && currentSupplierId == supplierId) {
-                    //if the product is already in the cart, update the quantity
-                    currentQuantity += quantity;
-                    productInfo[2] = String.valueOf(currentQuantity);
-                    values[i] = productInfo[0] + "-" + productInfo[1] + "-" + productInfo[2];
-                    value = "";
-                    for (int j = 0; j < values.length; j++) {
-                        value += values[j] + "_";
-                    }
-                    cartCookie.setValue(value);
-                    response.addCookie(cartCookie);
+            StringBuilder value = new StringBuilder(cartCookie.getValue());
+            String[] values = value.toString().split("_");
+            boolean suppFound = false;
+            boolean prodFound = false;
 
-                    //redirect to GoToCart page
-                    String path = getServletContext().getContextPath() + "/GoToCart";
-                    response.sendRedirect(path);
-                    return;
+            //check if the supplier is already in the cart
+            for (int i = 0; i < values.length; i++) {
+                String[] productValues = values[i].split("-");
+                if (Integer.parseInt(productValues[0]) == supplierId) {
+                    //if it is, check if the product is already in the cart
+                    for (int j = 1; j < productValues.length; j += 2) {
+                        if (Integer.parseInt(productValues[j]) == productId) {
+                            //if it is, update the quantity
+                            int newQuantity = Integer.parseInt(productValues[j + 1]) + quantity;
+                            productValues[j + 1] = Integer.toString(newQuantity);
+                            values[i] = String.join("-", productValues);
+                            prodFound = true;
+                            break;
+                        }
+
+                    }
+                    //if it isn't, add it
+                    if (!prodFound) {
+                        values[i] = values[i] + "-" + productId + "-" + quantity;
+                    }
+                    //join values in value
+                    value = new StringBuilder();
+                    for (int j = 0; j < values.length; j++) {
+                        value.append(values[j]).append("_");
+                    }
+
+                    suppFound = true;
                 }
             }
-
-
-            //if the product is not in the cart, add it
-            value += productId + "-" + supplierId + "-" + quantity + "_";
-            cartCookie.setValue(value);
+            //if it isn't, add it
+            if (!suppFound) {
+                value.append(supplierId).append("-").append(productId).append("-").append(quantity).append("_");
+            }
+            //update cookie
+            cartCookie.setValue(value.toString());
         }
         //set cookie
         response.addCookie(cartCookie);
         //request dispacher to GoToCart page
         String path = "/GoToCart";
+        /*
         RequestDispatcher dispatcher = request.getRequestDispatcher(path);
         dispatcher.forward(request, response);
+         */
+        String url = request.getContextPath() + path;
+        response.sendRedirect(url);
 
     }
 

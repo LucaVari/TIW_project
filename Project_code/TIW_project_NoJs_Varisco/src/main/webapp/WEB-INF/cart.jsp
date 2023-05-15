@@ -1,20 +1,35 @@
-<%--
-  Created by IntelliJ IDEA.
-  User: luca
-  Date: 11/05/23
-  Time: 10:43
-  To change this template use File | Settings | File Templates.
---%>
-<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ page language="java" contentType="text/html; charset=ISO-8859-1"
+         pageEncoding="ISO-8859-1" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+
+<!DOCTYPE html>
 <html>
 <head>
-  <title>Cart</title>
+    <meta charset="ISO-8859-1">
+    <title>Cart</title>
 </head>
 <jsp:include page="header.jsp"/>
 <body>
 
-
-<h6>Cart</h6>
+<h1>Cart</h1>
+<!-- Display the cart items saved in cart as list of SupplierCart TODO: caso in cui è vuota-->
+<ul>
+    <c:forEach items="${cart}" var="cartEl">
+        <li>
+            <h3>Fornitore: ${cartEl.supplier.name}</h3>
+            <ul>
+                <c:forEach items="${cartEl.items}" var="item">
+                    <li>
+                        <c:out value="${item.shopProduct.product.name}"/>
+                        <c:out value="${item.amount}"/>
+                    </li>
+                </c:forEach>
+                <c:out value="${cartEl.total}"/>
+                <c:out value="${cartEl.ship_cost}"/>
+            </ul>
+        </li>
+    </c:forEach>
+</ul>
 
 </body>
 </html>
