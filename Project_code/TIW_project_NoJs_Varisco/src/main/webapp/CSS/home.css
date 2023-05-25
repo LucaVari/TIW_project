@@ -1,0 +1,79 @@
+/* home.css */
+
+body {
+    font-family: "Helvetica", sans-serif;
+    color: #333333;
+    background-color: #f5f5f5;
+    margin: 20px;
+}
+
+.welcome-heading {
+    margin: 20px 0;
+}
+
+.search-container {
+    margin-bottom: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.search-container input[type="search"] {
+    padding: 10px;
+    border: 1px solid #dddddd;
+    border-radius: 20px;
+    width: 600px; /* Adjust the width of the search box as needed */
+}
+
+.search-container input[type="submit"] {
+    padding: 10px 20px;
+    background-color: #007bff;
+    color: #ffffff;
+    border: none;
+    border-radius: 20px;
+    margin-left: 10px;
+    cursor: pointer;
+    transition: background-color 0.3s; /* Add transition for smooth hover effect */
+}
+
+.search-container input[type="submit"]:hover {
+    background-color: #0056b3; /* Darker blue on hover */
+}
+
+.recommended-heading {
+    margin: 20px 0;
+}
+
+.recommended-products {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+}
+
+.product-item {
+    width: calc(20% - 20px);
+    margin-bottom: 20px;
+    padding: 10px;
+    box-sizing: border-box;
+    text-align: center;
+}
+
+.product-image {
+    width: 100%;
+    height: auto;
+    margin-bottom: 10px;
+}
+
+.product-name {
+    margin: 5px 0;
+}
+
+.list-price {
+    text-decoration: line-through;
+    color: #999999;
+}
+
+.sell-price {
+    color: #007bff;
+}
+
