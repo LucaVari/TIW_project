@@ -7,6 +7,8 @@ public class SupplierCart {
     List<CartProduct> items;
     float total;
     float ship_cost;
+    float total_cost;
+    float n_products;
 
     public Supplier getSupplier() {
         return supplier;

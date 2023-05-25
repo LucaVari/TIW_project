@@ -38,14 +38,16 @@ public class GoToHome extends HttpServlet {
 
         //get cookie and turn it into a list
         Cookie[] cookies = request.getCookies();
-        for (int i = 0; i < cookies.length; i++) {
-            Cookie c = cookies[i];
-            String name = c.getName();
-            String value = c.getValue();
-            if (name.equals("last_seen_products_id")) {
-                String[] values = value.split("-");
-                for (int j = 0; j < values.length; j++) {
-                    lastSeenProductsId.add(Integer.parseInt(values[j]));
+        if (cookies != null) {
+            for (int i = 0; i < cookies.length; i++) {
+                Cookie c = cookies[i];
+                String name = c.getName();
+                String value = c.getValue();
+                if (name.equals("last_seen_products_id")) {
+                    String[] values = value.split("-");
+                    for (int j = 0; j < values.length; j++) {
+                        lastSeenProductsId.add(Integer.parseInt(values[j]));
+                    }
                 }
             }
         }
@@ -75,7 +77,7 @@ public class GoToHome extends HttpServlet {
                     if (!lastSeenProductsId.contains(shopProducts.get(i).getProduct().getId())) {
                         showCaseProducts.add(shopProducts.get(i));
                     }
-                    if(showCaseProducts.size() == 5) {
+                    if (showCaseProducts.size() == 5) {
                         break;
                     }
                 }
