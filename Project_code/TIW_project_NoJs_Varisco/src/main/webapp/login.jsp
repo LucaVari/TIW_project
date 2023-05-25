@@ -30,7 +30,7 @@
         </form>
     </c:when>
     <c:otherwise>
-            <!-- TODO: maybe in a servlet? -->
+            <!-- TODO: maybe in a servlet?, campo mail di tipo email -->
         <%
             String path = "/GoToHome";
             String url = request.getServletContext().getContextPath() + path;

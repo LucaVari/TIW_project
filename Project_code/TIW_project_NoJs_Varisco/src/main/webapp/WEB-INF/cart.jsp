@@ -12,6 +12,10 @@
 <body>
 
 <h1>Cart</h1>
+<c:if test="${empty user}">
+    <h2>Non sei loggato</h2>
+</c:if>
+
 <!-- Display the cart items saved in cart as list of SupplierCart TODO: caso in cui è vuota-->
 <ul>
     <c:forEach items="${cart}" var="cartEl">

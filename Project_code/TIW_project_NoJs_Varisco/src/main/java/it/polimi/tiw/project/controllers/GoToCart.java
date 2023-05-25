@@ -33,29 +33,9 @@ public class GoToCart extends HttpServlet {
     }
 
     public void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+
+        /*
         List<SupplierCart> cart = new ArrayList<>();
-        String cartCookie = null;
-
-        //check cookie and get cart value
-        if (request.getCookies() != null) {
-            for (int i = 0; i < request.getCookies().length; i++) {
-                if (request.getCookies()[i].getName().equals("cart")) {
-                    cartCookie = request.getCookies()[i].getValue();
-                }
-            }
-        }
-
-        //if cart cookie is null or empty, foward to cart page
-        if (cartCookie == null || cartCookie.equals("")) {
-            request.getRequestDispatcher("/WEB-INF/cart.jsp").forward(request, response);
-            return;
-        }
-
-        ShopProductDAO shPdr = new ShopProductDAO(connection);
-        SupplierDAO sup = new SupplierDAO(connection);
-
-        //if cart cookie is not null, get cart value
-        String[] CartString = cartCookie.split("_");
 
         //for each supplier, get cart value
         for (int i = 0; i < CartString.length; i++) {
@@ -84,7 +64,9 @@ public class GoToCart extends HttpServlet {
 
         getTotalAndShipPrice(cart);
 
+
         request.setAttribute("cart", cart);
+         */
         String path = "/WEB-INF/cart.jsp";
         RequestDispatcher dispatcher = request.getRequestDispatcher(path);
         dispatcher.forward(request, response);

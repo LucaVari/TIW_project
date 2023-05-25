@@ -8,19 +8,36 @@ import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.sql.Connection;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+
+import it.polimi.tiw.project.beans.*;
+import it.polimi.tiw.project.dao.ShopProductDAO;
+import it.polimi.tiw.project.dao.SupplierDAO;
+import it.polimi.tiw.project.utils.ConnectionHandler;
 
 @WebServlet("/AddToCart")
 public class AddToCart extends HttpServlet {
     private static final long serialVersionUID = 1L;
+    private Connection connection = null;
+
 
     public AddToCart() {
         super();
+    }
+
+    public void init() throws ServletException {
+        connection = ConnectionHandler.getConnection(getServletContext());
+
     }
 
     public void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         int productId;
         int supplierId;
         int quantity;
+        List<SupplierCart> cart;
 
 
         try {
@@ -32,76 +49,107 @@ public class AddToCart extends HttpServlet {
             return;
         }
 
-        //get cookie with cart
-        Cookie[] cookies = request.getCookies();
-        Cookie cartCookie = null;
-        for (int i = 0; i < cookies.length; i++) {
-            Cookie c = cookies[i];
-            String name = c.getName();
-            if (name.equals("cart")) {
-                cartCookie = c;
+        SupplierDAO sup = new SupplierDAO(connection);
+        ShopProductDAO shPdr = new ShopProductDAO(connection);
+
+        cart = (List<SupplierCart>) request.getSession().getAttribute("cart");
+        if (cart == null) {
+            cart = new ArrayList<>();
+            SupplierCart supplierCart = new SupplierCart();
+            Supplier supplier = new Supplier();
+            try {
+                supplier = sup.getSupplierById(supplierId);
+            } catch (SQLException e) {
+                response.sendError(HttpServletResponse.SC_BAD_GATEWAY, "Failure in supplier retrieval");
             }
-        }
+            supplierCart.setSupplier(supplier);
+            CartProduct product = new CartProduct();
+            ShopProduct shopProduct = new ShopProduct();
+            product.setAmount(quantity);
+            shopProduct = shPdr.getShopProductById(productId,supplierId);
+            product.setShopProduct(shopProduct);
 
+            List<CartProduct> products = new ArrayList<>();
+            products.add(product);
+            supplierCart.setItems(products);
 
-        //if cookie doesn't exist, create it
-        if (cartCookie == null) {
-            String value = supplierId + "-" + productId + "-" + quantity + "_";
-            cartCookie = new Cookie("cart", value);
-        } else {
-            //get value of cookie
-            StringBuilder value = new StringBuilder(cartCookie.getValue());
-            String[] values = value.toString().split("_");
-            boolean suppFound = false;
-            boolean prodFound = false;
-
-            //check if the supplier is already in the cart
-            for (int i = 0; i < values.length; i++) {
-                String[] productValues = values[i].split("-");
-                if (Integer.parseInt(productValues[0]) == supplierId) {
-                    //if it is, check if the product is already in the cart
-                    for (int j = 1; j < productValues.length; j += 2) {
-                        if (Integer.parseInt(productValues[j]) == productId) {
-                            //if it is, update the quantity
-                            int newQuantity = Integer.parseInt(productValues[j + 1]) + quantity;
-                            productValues[j + 1] = Integer.toString(newQuantity);
-                            values[i] = String.join("-", productValues);
-                            prodFound = true;
-                            break;
-                        }
-
-                    }
-                    //if it isn't, add it
-                    if (!prodFound) {
-                        values[i] = values[i] + "-" + productId + "-" + quantity;
-                    }
-                    //join values in value
-                    value = new StringBuilder();
-                    for (int j = 0; j < values.length; j++) {
-                        value.append(values[j]).append("_");
-                    }
-
-                    suppFound = true;
+            cart.add(supplierCart);
+        }else{
+            //check if the supplier is already in the cart list
+            boolean found = false;
+            for (SupplierCart supplierCart : cart) {
+                if (supplierCart.getSupplier().getId() == supplierId) {
+                    found = true;
+                    CartProduct product = new CartProduct();
+                    ShopProduct shopProduct = new ShopProduct();
+                    product.setAmount(quantity);
+                    shopProduct = shPdr.getShopProductById(productId,supplierId);
+                    product.setShopProduct(shopProduct);
+                    supplierCart.getItems().add(product);
                 }
             }
-            //if it isn't, add it
-            if (!suppFound) {
-                value.append(supplierId).append("-").append(productId).append("-").append(quantity).append("_");
+            if (!found){
+                SupplierCart supplierCart = new SupplierCart();
+                Supplier supplier = new Supplier();
+                try {
+                    supplier = sup.getSupplierById(supplierId);
+                } catch (SQLException e) {
+                    response.sendError(HttpServletResponse.SC_BAD_GATEWAY, "Failure in supplier retrieval");
+                }
+                supplierCart.setSupplier(supplier);
+                CartProduct product = new CartProduct();
+                ShopProduct shopProduct = new ShopProduct();
+                product.setAmount(quantity);
+                shopProduct = shPdr.getShopProductById(productId,supplierId);
+                product.setShopProduct(shopProduct);
+
+                List<CartProduct> products = new ArrayList<>();
+                products.add(product);
+                supplierCart.setItems(products);
+
+                cart.add(supplierCart);
             }
-            //update cookie
-            cartCookie.setValue(value.toString());
         }
-        //set cookie
-        response.addCookie(cartCookie);
-        //request dispacher to GoToCart page
-        String path = "/GoToCart";
+
+        getTotalAndShipPrice(cart);
+        request.getSession().setAttribute("cart", cart);
+
+
+        //request dispacher to cart page
+        String path = "/WEB-INF/cart.jsp";
         /*
         RequestDispatcher dispatcher = request.getRequestDispatcher(path);
         dispatcher.forward(request, response);
          */
-        String url = request.getContextPath() + path;
-        response.sendRedirect(url);
+        RequestDispatcher dispatcher = request.getRequestDispatcher(path);
+        dispatcher.forward(request, response);
 
+    }
+
+    private void getTotalAndShipPrice(List<SupplierCart> cart) {
+        for (SupplierCart sup : cart) {
+            float total = 0;
+            int quantity = 0;
+            for (CartProduct prod : sup.getItems()) {
+                quantity += prod.getAmount();
+                int currAmount = prod.getAmount();
+                float currPrice = (float)prod.getShopProduct().getSell_price();
+                float tempPrice = (currPrice*currAmount);
+                total = total + tempPrice;
+            }
+            sup.setTotal(total);
+            if (total >= sup.getSupplier().getFree_ship()) {
+                sup.setShip_cost(0);
+            } else {
+                for (ShipPolicy policy : sup.getSupplier().getShipPolicies()) {
+                    //todo: what if is null
+                    if (quantity > policy.getMin() && quantity <= policy.getMax()) {
+                        sup.setShip_cost((float)policy.getPrice());
+                        break;
+                    }
+                }
+            }
+        }
     }
 
 }
