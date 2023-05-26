@@ -30,7 +30,7 @@ public class UserDAO {
                     user.setSurname(result.getString("surname"));
                     user.setAddr_country(result.getString("addr_country"));
                     user.setAddr_city(result.getString("addr_city"));
-                    user.setAddr_cap(result.getString("addr_cap"));
+                    user.setAddr_cap(result.getInt("addr_cap"));
                     user.setAddr_street(result.getString("addr_street"));
                     return user;
                 }

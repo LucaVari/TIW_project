@@ -40,7 +40,8 @@
                 </c:forEach>
                 <p class="cart-total">Totale fornitore: ${cartEl.total}</p>
                 <p class="cart-shipping-cost">Costo spedizione: ${cartEl.ship_cost}</p>
-                <form method="post" action="/GoToHome">
+                <c:url value="OrderProducts" var="orderProdUrl"/>
+                <form method="post" action="${orderProdUrl}">
                     <input type="hidden" name="supplierId" value="${cartEl.supplier.id}">
                     <input type="submit" value="Acquista" class="cart-purchase-button">
                 </form>

@@ -97,9 +97,10 @@ CREATE TABLE `orders`(
 
 CREATE TABLE `ordered_product`(
     `id` INT UNSIGNED NOT NULL,
-    `product_id` INT UNSIGNED NULL,
+    `name` VARCHAR(50) NOT NULL,
+    `product_id` INT UNSIGNED NOT NULL,
     `quantity` INT NOT NULL,
     `price` DOUBLE(8, 2) NOT NULL,
     PRIMARY KEY(`id`,`product_id`),
-    CONSTRAINT `ordered_product_product_id_foreign` FOREIGN KEY(`product_id`) REFERENCES `shop_product`(`product_id`) ON DELETE SET NULL ON UPDATE CASCADE
+    CONSTRAINT `ordered_product_product_id_foreign` FOREIGN KEY(`product_id`) REFERENCES `product`(`id`) ON DELETE NO ACTION ON UPDATE CASCADE
 );

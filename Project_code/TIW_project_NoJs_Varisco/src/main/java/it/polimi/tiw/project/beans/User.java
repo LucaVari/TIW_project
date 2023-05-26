@@ -7,7 +7,7 @@ public class User {
     private String surname;
     private String addr_country;
     private String addr_city;
-    private String addr_cap;
+    private int addr_cap;
     private String addr_street;
 
     public int getId() {
@@ -34,7 +34,7 @@ public class User {
         return addr_city;
     }
 
-    public String getAddr_cap() {
+    public int getAddr_cap() {
         return addr_cap;
     }
 
@@ -66,7 +66,7 @@ public class User {
         this.addr_city = addr_city;
     }
 
-    public void setAddr_cap(String addr_cap) {
+    public void setAddr_cap(int addr_cap) {
         this.addr_cap = addr_cap;
     }
 
