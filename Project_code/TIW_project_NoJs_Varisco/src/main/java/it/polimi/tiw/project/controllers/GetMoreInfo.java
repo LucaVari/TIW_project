@@ -1,8 +1,6 @@
 package it.polimi.tiw.project.controllers;
 
-import it.polimi.tiw.project.beans.Product;
-import it.polimi.tiw.project.beans.ShipPolicy;
-import it.polimi.tiw.project.beans.ShopProduct;
+import it.polimi.tiw.project.beans.*;
 import it.polimi.tiw.project.dao.ProductDAO;
 import it.polimi.tiw.project.dao.ShopProductDAO;
 import it.polimi.tiw.project.dao.SupplierDAO;
@@ -73,6 +71,7 @@ public class GetMoreInfo extends HttpServlet {
             return;
         }
 
+        this.findTotalAndPrice(request, response, supplierList);
         request.setAttribute("supplierList", supplierList);
         request.setAttribute("specificProduct", specificProduct);
 
@@ -143,6 +142,45 @@ public class GetMoreInfo extends HttpServlet {
         } catch (SQLException e) {
             e.printStackTrace();
         }
+    }
+
+    private void findTotalAndPrice(HttpServletRequest request, HttpServletResponse response, List<ShopProduct> supplierList) {
+        List<SupplierCart> cart = (List<SupplierCart>) request.getSession().getAttribute("cart");
+        if (cart == null) {
+            //for each supplier in the list set price to 0
+            for (ShopProduct sp : supplierList) {
+                sp.setTotalProdQuantity(0);
+                sp.setTotalProdPrice(0);
+            }
+            return;
+        }
+        for (ShopProduct sp : supplierList) {
+            int totalProduuct = 0;
+            float totalPrice = 0;
+            boolean found = false;
+            for (SupplierCart sc : cart) {
+                if (sc.getSupplier().getId() == sp.getSupplier().getId()) {
+                    for (CartProduct p : sc.getItems()) {
+                        found = true;
+                        totalProduuct += p.getAmount();
+                        float currPrice = (float)p.getShopProduct().getSell_price();
+                        int currAmount = p.getAmount();
+                        float tempPrice = (currPrice*currAmount);
+                        totalPrice = totalPrice + tempPrice;
+                    }
+                    break;
+                }
+            }
+            if (!found) {
+                sp.setTotalProdQuantity(0);
+                sp.setTotalProdPrice(0);
+            } else {
+                sp.setTotalProdQuantity(totalProduuct);
+                sp.setTotalProdPrice(totalPrice);
+            }
+        }
+
+
     }
 }
 

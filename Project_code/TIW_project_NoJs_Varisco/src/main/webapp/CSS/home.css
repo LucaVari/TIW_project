@@ -1,5 +1,3 @@
-/* home.css */
-
 body {
     font-family: "Helvetica", sans-serif;
     color: #333333;
@@ -76,4 +74,10 @@ body {
 .sell-price {
     color: #007bff;
 }
+
+.product-link {
+    text-decoration: none;
+    color: inherit;
+}
+
 

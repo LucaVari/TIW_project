@@ -9,8 +9,8 @@
     <meta http-equiv="Content-Type" content="text/html; charset=ISO-8859-1">
     <title>Home</title>
     <link rel="stylesheet" type="text/css" href="${pageContext.request.contextPath}/CSS/home.css">
-    <jsp:include page="header.jsp"/>
 </head>
+<jsp:include page="header.jsp"/>
 <body>
 <h2 class="welcome-heading">Bentornato <c:out value="${user.name}"></c:out> <c:out value="${user.surname}"></c:out></h2>
 
@@ -31,9 +31,12 @@
 <div class="recommended-products">
     <c:forEach var="product" items="${showCaseProducts}">
         <div class="product-item">
-            <img class="product-image" src="data:image/jpeg;base64,${product.product.image}"/>
-            <h4 class="product-name">${product.product.name}</h4>
-            <p class="sell-price"><s class="list-price">${product.list_price}</s> &#8594 ${product.sell_price}</p>
+            <c:url value="/FindResults" var="Prod_url"/>
+            <a href="GetMoreInfo?productId=${product.product.id}" class="product-link">
+                <img class="product-image" src="data:image/jpeg;base64,${product.product.image}"/>
+                <h5 class="product-name">${product.product.name}</h5>
+                <p class="sell-price"><s class="list-price">${product.list_price} &#8364</s> &#8594 ${product.sell_price} &#8364</p>
+            </a>
         </div>
     </c:forEach>
 </div>

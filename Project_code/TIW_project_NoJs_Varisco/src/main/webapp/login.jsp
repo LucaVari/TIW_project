@@ -5,6 +5,7 @@
 <!DOCTYPE html>
 <html>
 <head>
+    <link rel="stylesheet" type="text/css" href="${pageContext.request.contextPath}/CSS/login.css">
     <meta http-equiv="Content-Type" content="text/html; charset=ISO-8859-1">
     <title>Login page</title>
 </head>
@@ -14,8 +15,6 @@
 <br/>
 <c:choose>
     <c:when test="${empty user}">
-        <p>Entra nel sito</p>
-
         <c:if test="${not empty errorMsg}">
             <p>${errorMsg}</p>
         </c:if>

@@ -8,6 +8,9 @@ public class ShopProduct {
     double list_price;
     double sell_price;
 
+    float totalProdPrice;
+    int totalProdQuantity;
+
     public Product getProduct() {
         return product;
     }
@@ -39,5 +42,21 @@ public class ShopProduct {
 
     public void setSell_price(double sell_price) {
         this.sell_price = sell_price;
+    }
+
+    public float getTotalProdPrice() {
+        return totalProdPrice;
+    }
+
+    public void setTotalProdPrice(float totalProdPrice) {
+        this.totalProdPrice = totalProdPrice;
+    }
+
+    public int getTotalProdQuantity() {
+        return totalProdQuantity;
+    }
+
+    public void setTotalProdQuantity(int totalProdQuantity) {
+        this.totalProdQuantity = totalProdQuantity;
     }
 }
