@@ -7,41 +7,40 @@
 <head>
     <meta charset="ISO-8859-1">
     <title>Cart</title>
+    <link rel="stylesheet" type="text/css" href="${pageContext.request.contextPath}/CSS/cart.css">
+
 </head>
 <jsp:include page="header.jsp"/>
 <body>
+<h1 class="cart-title">Cart</h1>
 
-<h1>Cart</h1>
-
-<!-- Display the cart items saved in cart as list of SupplierCart TODO: caso in cui è vuota-->
-<ul>
+<ul class="cart-container">
     <c:forEach items="${cart}" var="cartEl">
         <li>
-            <h3>Fornitore: ${cartEl.supplier.name}</h3>
-            <ul>
+            <h3 class="cart-supplier">Fornitore: ${cartEl.supplier.name}</h3>
+            <ul class="cart-scrollable-column">
                 <c:forEach items="${cartEl.items}" var="item">
-                    <li>
+                    <li class="cart-item">
                         <p>${item.shopProduct.product.name}</p>
                         <p>Costo singolo: ${item.shopProduct.sell_price}</p>
                         <p>Quantità: ${item.amount}</p>
-                        <img src="data:image/jpeg;base64,${item.shopProduct.product.image}"/>
-                        <form action="/GoToHome" method="post">
-                            <input type="hidden" name="supId" value="${item.shopProduct.suppllier.id}">
+                        <img src="data:image/jpeg;base64,${item.shopProduct.product.image}" class="cart-image"/>
+                        <form method="post">
+                            <input type="hidden" name="supId" value="${item.shopProduct.supplier.id}">
                             <input type="hidden" name="prodId" value="${item.shopProduct.product.id}">
-                            <input type="submit" value="Rimuovi">
+                            <input type="submit" value="Rimuovi" class="cart-remove-button">
                         </form>
                     </li>
                 </c:forEach>
-                <p>Totale fonitore ${cartEl.total}</p>
-                <p>Costo spedizione ${cartEl.ship_cost}</p>
+                <p class="cart-total">Totale fornitore: ${cartEl.total}</p>
+                <p class="cart-shipping-cost">Costo spedizione: ${cartEl.ship_cost}</p>
                 <form method="post" action="/GoToHome">
                     <input type="hidden" name="supplierId" value="${cartEl.supplier.id}">
-                    <input type="submit" value="Acquista">
+                    <input type="submit" value="Acquista" class="cart-purchase-button">
                 </form>
             </ul>
         </li>
     </c:forEach>
 </ul>
-
 </body>
 </html>
