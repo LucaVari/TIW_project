@@ -141,8 +141,11 @@ public class AddToCart extends HttpServlet {
             if (total >= sup.getSupplier().getFree_ship()) {
                 sup.setShip_cost(0);
             } else {
+                if (sup.getSupplier().getShipPolicies() == null) {
+                    sup.setShip_cost(0);
+                    return;
+                }
                 for (ShipPolicy policy : sup.getSupplier().getShipPolicies()) {
-                    //todo: what if is null
                     if (quantity > policy.getMin() && quantity <= policy.getMax()) {
                         sup.setShip_cost((float)policy.getPrice());
                         break;

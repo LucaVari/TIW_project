@@ -1,5 +1,9 @@
 package it.polimi.tiw.project.controllers;
 
+import it.polimi.tiw.project.beans.CartProduct;
+import it.polimi.tiw.project.beans.ShipPolicy;
+import it.polimi.tiw.project.beans.SupplierCart;
+
 import javax.servlet.RequestDispatcher;
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
@@ -8,6 +12,8 @@ import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.util.Iterator;
+import java.util.List;
 
 @WebServlet("/RemoveFromCart")
 public class RemoveFromCart extends HttpServlet {
@@ -19,98 +25,84 @@ public class RemoveFromCart extends HttpServlet {
         super();
     }
 
-    public void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+    public void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         int productId;
         int supplierId;
-        int quantity;
+        List<SupplierCart> cart;
 
-
+        //control that parameters "prodId" and "supId" are int
         try {
-            productId = Integer.parseInt(request.getParameter("product_id"));
-            supplierId = Integer.parseInt(request.getParameter("supplier_id"));
+            productId = Integer.parseInt(request.getParameter("prodId"));
+            supplierId = Integer.parseInt(request.getParameter("supId"));
         } catch (NumberFormatException | NullPointerException e) {
             response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Incorrect param values");
             return;
         }
 
-        //get cookie with cart
-        Cookie[] cookies = request.getCookies();
-        Cookie cartCookie = null;
-        for (int i = 0; i < cookies.length; i++) {
-            Cookie c = cookies[i];
-            String name = c.getName();
-            if (name.equals("cart")) {
-                cartCookie = c;
-            }
+        //get cart form session
+        cart = (List<SupplierCart>) request.getSession().getAttribute("cart");
+        if (cart == null) {
+            response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Cart not found");
+            return;
         }
 
         //remove product from cart
-        //get value of cookie
-        StringBuilder value = new StringBuilder(cartCookie.getValue());
-        String[] values = value.toString().split("_");
-        boolean suppFound = false;
-        boolean prodFound = false;
-
-        //check if the supplier is already in the cart
-        for (int i = 0; i < values.length; i++) {
-            String[] productValues = values[i].split("-");
-
-            //if the supplier is already in the cart
-            if (productValues[0].equals(Integer.toString(supplierId))) {
-                suppFound = true;
-
-                //if the product is already in the cart
-                if (productValues[1].equals(Integer.toString(productId))) {
-                    prodFound = true;
-                    //remove the product from the cart
-                    values[i] = "";
+        Iterator<SupplierCart> iterator = cart.iterator();
+        while (((Iterator<?>) iterator).hasNext()) {
+            SupplierCart supplierCart = iterator.next();
+            if (supplierCart.getSupplier().getId() == supplierId) {
+                for (int i = 0; i < supplierCart.getItems().size(); i++) {
+                    if (supplierCart.getItems().get(i).getShopProduct().getProduct().getId() == productId) {
+                        supplierCart.getItems().remove(i);
+                        if (supplierCart.getItems().size() == 0) {
+                            iterator.remove();
+                        }
+                        break;
+                    }
                 }
             }
         }
 
-        //if the supplier is not in the cart
-        if (!suppFound) {
-            response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Incorrect param values");
-            return;
-        }
 
-        //if the product is not in the cart
-        if (!prodFound) {
-            response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Incorrect param values");
-            return;
-        }
-
-        //update value
-        value = new StringBuilder();
-        for (int i = 0; i < values.length; i++) {
-            if (!values[i].equals("")) {
-                value.append(values[i]);
-                value.append("_");
-            }
-        }
-        //remove last _
-        value = new StringBuilder(value.substring(0, value.length() - 1));
-
-        //if cart is empty, remove cookie
-        if (value.toString().equals("")) {
-            cartCookie.setMaxAge(0);
-        }
+        //update total and ship price
+        getTotalAndShipPrice(cart);
 
 
-        //update cookie
-        cartCookie.setValue(value.toString());
-
-        //set cookie
-        response.addCookie(cartCookie);
         //request dispacher to GoToCart page
-        String path = "/GoToCart";
-        /*
+        String path = "/WEB-INF/cart.jsp";
         RequestDispatcher dispatcher = request.getRequestDispatcher(path);
         dispatcher.forward(request, response);
-         */
-        String url = request.getContextPath() + path;
-        response.sendRedirect(url);
 
+
+    }
+
+    private void getTotalAndShipPrice(List<SupplierCart> cart) {
+        for (SupplierCart sup : cart) {
+            float total = 0;
+            int quantity = 0;
+            for (CartProduct prod : sup.getItems()) {
+                quantity += prod.getAmount();
+                int currAmount = prod.getAmount();
+                float currPrice = (float) prod.getShopProduct().getSell_price();
+                float tempPrice = (currPrice * currAmount);
+                total = total + tempPrice;
+            }
+            sup.setTotal(total);
+            if (total >= sup.getSupplier().getFree_ship()) {
+                sup.setShip_cost(0);
+            } else {
+                if (sup.getSupplier().getShipPolicies() == null) {
+                    sup.setShip_cost(0);
+                    return;
+                }
+                for (ShipPolicy policy : sup.getSupplier().getShipPolicies()) {
+                    if (quantity > policy.getMin() && quantity <= policy.getMax()) {
+                        sup.setShip_cost((float) policy.getPrice());
+                        break;
+                    }
+                }
+            }
+        }
     }
 
 }

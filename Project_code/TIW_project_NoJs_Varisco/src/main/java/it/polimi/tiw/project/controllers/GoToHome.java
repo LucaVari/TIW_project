@@ -69,10 +69,13 @@ public class GoToHome extends HttpServlet {
         }
 
 
+
         //complete the list with product from getShopProductsOrderByDiscount
         if (showCaseProducts.size() < 5) {
+            //get default category from context param
+            String defaultCategory = getServletContext().getInitParameter("defaultCategory");
             try {
-                List<ShopProduct> shopProducts = shopProductDAO.getShopProductsOrderByDiscount();
+                List<ShopProduct> shopProducts = shopProductDAO.getShopProductsOrderByDiscount(defaultCategory);
                 for (int i = 0; i < shopProducts.size(); i++) {
                     if (!lastSeenProductsId.contains(shopProducts.get(i).getProduct().getId())) {
                         showCaseProducts.add(shopProducts.get(i));

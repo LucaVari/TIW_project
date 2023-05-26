@@ -14,6 +14,11 @@
 <body>
 <h1 class="cart-title">Cart</h1>
 
+<c:choose>
+    <c:when test="${empty cart}">
+        <p class="cart-empty">Il carrello è vuoto</p>
+    </c:when>
+    <c:otherwise>
 <ul class="cart-container">
     <c:forEach items="${cart}" var="cartEl">
         <li>
@@ -25,8 +30,9 @@
                         <p>Costo singolo: ${item.shopProduct.sell_price}</p>
                         <p>Quantità: ${item.amount}</p>
                         <img src="data:image/jpeg;base64,${item.shopProduct.product.image}" class="cart-image"/>
-                        <form method="post">
-                            <input type="hidden" name="supId" value="${item.shopProduct.supplier.id}">
+                        <c:url value="RemoveFromCart" var="removeUrl"/>
+                        <form method="post" action="${removeUrl}" >
+                            <input type="hidden" name="supId" value="${cartEl.supplier.id}">
                             <input type="hidden" name="prodId" value="${item.shopProduct.product.id}">
                             <input type="submit" value="Rimuovi" class="cart-remove-button">
                         </form>
@@ -42,5 +48,7 @@
         </li>
     </c:forEach>
 </ul>
+</c:otherwise>
+</c:choose>
 </body>
 </html>

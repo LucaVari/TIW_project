@@ -131,6 +131,64 @@ public class ShopProductDAO{
         return shopProducts;
     }
 
+    public List<ShopProduct> getShopProductsOrderByDiscount(String defaultCategory) throws SQLException {
+        List<ShopProduct> shopProducts = new ArrayList<>();
+        String query = "SELECT p.*, sp.sell_price AS best_offer_sell_price, sp.list_price AS list_price\n" +
+                "FROM product p\n" +
+                "JOIN shop_product sp ON p.id = sp.product_id\n" +
+                "JOIN (\n" +
+                "  SELECT product_id, MIN(sell_price) AS min_sell_price\n" +
+                "  FROM shop_product\n" +
+                "  GROUP BY product_id\n" +
+                ") AS best_sp ON sp.product_id = best_sp.product_id AND sp.sell_price = best_sp.min_sell_price\n" +
+                "JOIN category c ON p.category_id = c.id\n" +
+                "WHERE c.name = ?\n" +
+                "ORDER BY (sp.list_price - sp.sell_price) DESC\n" +
+                "LIMIT ?";
+        ResultSet result = null;
+        PreparedStatement pstatement = null;
+        try{
+            pstatement = con.prepareStatement(query);
+            pstatement.setString(1, defaultCategory);
+            pstatement.setInt(2, 5);
+            result = pstatement.executeQuery();
+            if (!result.isBeforeFirst()) // no results
+                return null;
+            else {
+                while (result.next()) {
+                    Product product = new Product();
+                    product.setId(result.getInt("p.id"));
+                    product.setName(result.getString("p.name"));
+                    product.setDescription(result.getString("p.description"));
+                    byte[] imgData = result.getBytes("p.image");
+                    String encodedImg = Base64.getEncoder().encodeToString(imgData);
+                    product.setImage(encodedImg);
+
+                    ShopProduct shopProduct = new ShopProduct();
+                    shopProduct.setProduct(product);
+                    shopProduct.setSell_price(result.getDouble("best_offer_sell_price"));
+                    shopProduct.setList_price(result.getDouble("list_price"));
+                    shopProducts.add(shopProduct);
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            throw new SQLException(e);
+        } finally {
+            try {
+                result.close();
+            } catch (Exception e1) {
+                throw new SQLException(e1);
+            }
+            try {
+                pstatement.close();
+            } catch (Exception e2) {
+                throw new SQLException(e2);
+            }
+        }
+        return shopProducts;
+    }
+
     //get the cheapest option for a product from the db, given its id
     public ShopProduct getShopProductByIdMinSellPrice(int id) throws SQLException {
         ShopProduct shopProduct = null;

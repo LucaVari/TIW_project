@@ -26,7 +26,7 @@
     </context-param>
     <context-param>
         <param-name>defaultCategory</param-name>
-        <param-value>casa</param-value>
+        <param-value>Alimentari</param-value>
     </context-param>
     <filter>
         <filter-name>LoginChecker</filter-name>
