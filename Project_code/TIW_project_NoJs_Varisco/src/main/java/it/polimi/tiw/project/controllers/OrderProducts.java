@@ -92,7 +92,7 @@ public class OrderProducts extends HttpServlet {
         for (CartProduct cartProduct : products) {
             OrderedProduct product = new OrderedProduct();
             product.setName(cartProduct.getShopProduct().getProduct().getName());
-            product.setId(cartProduct.getShopProduct().getProduct().getId());
+            product.setProductId(cartProduct.getShopProduct().getProduct().getId());
             product.setPrice((float) cartProduct.getShopProduct().getSell_price());
             product.setQuantity(cartProduct.getAmount());
             orderedProducts.add(product);

@@ -46,7 +46,7 @@ public class GoToOrders extends HttpServlet {
         request.setAttribute("orders", orders);
 
         //redirect to order.jsp
-        String path = getServletContext().getContextPath() + "/WEB-INF/order.jsp";
+        String path = "/WEB-INF/order.jsp";
         RequestDispatcher dispatcher = request.getRequestDispatcher(path);
         dispatcher.forward(request, response);
     }

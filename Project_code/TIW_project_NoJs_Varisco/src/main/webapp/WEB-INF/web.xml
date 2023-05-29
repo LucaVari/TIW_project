@@ -35,8 +35,16 @@
     <filter-mapping>
         <filter-name>LoginChecker</filter-name>
         <url-pattern>/Logout</url-pattern>
+        <url-pattern>/AddToCart</url-pattern>
+        <url-pattern>/FindResults</url-pattern>
+        <url-pattern>/GetMoreInfo</url-pattern>
+        <url-pattern>/GoToCart</url-pattern>
+        <url-pattern>/GoToHome</url-pattern>
+        <url-pattern>/GoToOrders</url-pattern>
+        <url-pattern>/OrderProducts</url-pattern>
+        <url-pattern>/RemoveFromCart</url-pattern>
     </filter-mapping>
     <welcome-file-list>
-        <welcome-file>GoToHome</welcome-file>
+        <welcome-file>login.jsp</welcome-file>
     </welcome-file-list>
 </web-app>
