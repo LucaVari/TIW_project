@@ -40,6 +40,6 @@
     </c:forEach>
 </table>
 
-<jsp:include page="footer.jsp"/>
 </body>
+<jsp:include page="footer.jsp"/>
 </html>
