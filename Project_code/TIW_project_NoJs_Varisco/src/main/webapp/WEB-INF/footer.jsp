@@ -5,7 +5,7 @@
 
 <link rel="stylesheet" type="text/css" href="${pageContext.request.contextPath}/CSS/footer.css">
 <footer>
-    <div>Progetto 5 - Sito di e-commerce</div>
-    <div>Luca Varisco - 10727660</div>
+    <div class="footer_first_div">Progetto 5 - Sito di e-commerce</div>
+    <div class="footer_second_div">Luca Varisco - 10727660</div>
 </footer>
 

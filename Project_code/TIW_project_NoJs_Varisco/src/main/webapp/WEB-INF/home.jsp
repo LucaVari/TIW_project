@@ -1,6 +1,5 @@
 <%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
-<%@ page language="java" contentType="text/html; charset=ISO-8859-1"
-         pageEncoding="ISO-8859-1" %>
+<%@ page language="java" contentType="text/html; charset=ISO-8859-1" pageEncoding="ISO-8859-1" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 
 <!DOCTYPE html>
@@ -33,18 +32,15 @@
         <div class="product-item">
             <c:url value="/FindResults" var="Prod_url"/>
             <a href="GetMoreInfo?productId=${product.product.id}" class="product-link">
-                <img class="product-image" src="data:image/jpeg;base64,${product.product.image}"/>
+                <div class="product-image-container">
+                    <img class="product-image" src="data:image/jpeg;base64,${product.product.image}"/>
+                </div>
                 <h5 class="product-name">${product.product.name}</h5>
                 <p class="sell-price"><s class="list-price">${product.list_price} &#8364</s> &#8594 ${product.sell_price} &#8364</p>
             </a>
         </div>
     </c:forEach>
 </div>
-
 </body>
 <jsp:include page="footer.jsp"/>
-
 </html>
-
-
-

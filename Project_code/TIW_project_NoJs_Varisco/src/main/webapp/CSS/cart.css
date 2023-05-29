@@ -1,4 +1,8 @@
-/* General styles */
+body {
+    padding-top: 50px;
+    padding-bottom: 100px;
+}
+
 .cart-title {
     font-family: Helvetica, Arial, sans-serif;
     font-size: 24px;
