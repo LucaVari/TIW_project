@@ -19,8 +19,7 @@
         <input type="search" name="keyWords" placeholder="Cerca un prodotto">
         <input type="submit" value="Invio">
         <c:if test="${not empty errorMsg}">
-            <!-- TODO: prova a gestire sto errore-->
-            <p>${errorMsg}</p>
+            <p class="error-message">${errorMsg}</p>
         </c:if>
     </form>
 </div>

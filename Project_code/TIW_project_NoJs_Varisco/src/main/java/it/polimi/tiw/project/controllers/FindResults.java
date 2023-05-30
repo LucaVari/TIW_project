@@ -46,7 +46,10 @@ public class FindResults extends HttpServlet {
             if(keyWords == null || keyWords.isEmpty())
                 throw new Exception("Write something");
         }catch (Exception e) {
-            response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Insert something");
+            String path = "/GoToHome";
+            request.setAttribute("errorMsg", "write something");
+            RequestDispatcher dispatcher = request.getRequestDispatcher(path);
+            dispatcher.forward(request, response);
             return;
         }
 
@@ -63,14 +66,11 @@ public class FindResults extends HttpServlet {
 
         //check if products is empty
         if(resultList == null || resultList.isEmpty()){
-            /*
-            String path = "/WEB-INF/home.jsp";
+            String path = "/GoToHome";
+            request.setAttribute("errorMsg", "no products found");
             RequestDispatcher dispatcher = request.getRequestDispatcher(path);
             dispatcher.forward(request, response);
-             */
-            response.sendError(HttpServletResponse.SC_BAD_REQUEST, "no products found, try with another keyword");
             return;
-
         }
 
 

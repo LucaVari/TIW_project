@@ -1,16 +1,19 @@
 
+
+
 * {
     font-family: Helvetica, Arial, sans-serif;
 }
 
 
 .container {
+    padding-bottom: 40px;
     display: flex;
     min-height: 100vh;
+
 }
 
 .column {
-    margin-bottom: 30px;
     flex: 1;
     display: flex;
     flex-direction: column;

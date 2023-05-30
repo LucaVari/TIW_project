@@ -17,7 +17,7 @@
     <c:when test="${empty user}">
         <c:url value="CheckLogin" var="loginUrl"/>
         <form method="post" action="${loginUrl}">
-            <label for="mail"><b>E-mail</b></label>
+            <%--@declare id="password"--%><%--@declare id="mail"--%><label for="mail"><b>E-mail</b></label>
             <input type="text" placeholder="Enter mail" name="mail" required/>
             <label for="password"><b>Password</b></label>
             <input type="password" placeholder="Enter Password" name="password" required/>
@@ -28,7 +28,7 @@
         </form>
     </c:when>
     <c:otherwise>
-            <!-- TODO: campo mail di tipo email -->
+            <!-- campo mail di tipo email, per comodità non lo metto -->
         <%
             String path = "/GoToHome";
             String url = request.getServletContext().getContextPath() + path;

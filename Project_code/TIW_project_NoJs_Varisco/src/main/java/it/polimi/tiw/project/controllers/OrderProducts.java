@@ -108,14 +108,9 @@ public class OrderProducts extends HttpServlet {
         }
 
         //forward to the order page
-        String path = getServletContext().getContextPath() + "/GoToOrders";
-        response.sendRedirect(path);
-
-        /*
+        String path = "/GoToOrders";
         RequestDispatcher dispatcher = request.getRequestDispatcher(path);
         dispatcher.forward(request, response);
-
-         */
     }
 
 }
