@@ -15,10 +15,6 @@
 <br/>
 <c:choose>
     <c:when test="${empty user}">
-        <c:if test="${not empty errorMsg}">
-            <p>${errorMsg}</p>
-        </c:if>
-
         <c:url value="CheckLogin" var="loginUrl"/>
         <form method="post" action="${loginUrl}">
             <label for="mail"><b>E-mail</b></label>
@@ -26,10 +22,13 @@
             <label for="password"><b>Password</b></label>
             <input type="password" placeholder="Enter Password" name="password" required/>
             <button type="submit">Login</button>
+        <c:if test="${not empty errorMsg}">
+            <p class="error-message">${errorMsg}</p>
+        </c:if>
         </form>
     </c:when>
     <c:otherwise>
-            <!-- TODO: maybe in a servlet?, campo mail di tipo email -->
+            <!-- TODO: campo mail di tipo email -->
         <%
             String path = "/GoToHome";
             String url = request.getServletContext().getContextPath() + path;

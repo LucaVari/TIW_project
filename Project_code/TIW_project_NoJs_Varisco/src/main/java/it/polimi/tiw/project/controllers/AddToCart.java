@@ -80,12 +80,22 @@ public class AddToCart extends HttpServlet {
             for (SupplierCart supplierCart : cart) {
                 if (supplierCart.getSupplier().getId() == supplierId) {
                     found = true;
-                    CartProduct product = new CartProduct();
-                    ShopProduct shopProduct = new ShopProduct();
-                    product.setAmount(quantity);
-                    shopProduct = shPdr.getShopProductById(productId,supplierId);
-                    product.setShopProduct(shopProduct);
-                    supplierCart.getItems().add(product);
+                    //check if the product is already in the supplier cart
+                    boolean foundProduct = false;
+                    for (CartProduct product : supplierCart.getItems()) {
+                        if (product.getShopProduct().getProduct().getId() == productId) {
+                            foundProduct = true;
+                            product.setAmount(product.getAmount() + quantity);
+                        }
+                    }
+                    if (!foundProduct) {
+                        CartProduct product = new CartProduct();
+                        ShopProduct shopProduct = new ShopProduct();
+                        product.setAmount(quantity);
+                        shopProduct = shPdr.getShopProductById(productId, supplierId);
+                        product.setShopProduct(shopProduct);
+                        supplierCart.getItems().add(product);
+                    }
                 }
             }
             if (!found){

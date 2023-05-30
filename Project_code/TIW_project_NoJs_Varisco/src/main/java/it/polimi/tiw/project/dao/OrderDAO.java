@@ -76,7 +76,7 @@ public class OrderDAO {
     }
 
     public List<Order> findOrdersByUser(int userId) throws SQLException {
-        String query = "SELECT * FROM orders WHERE user_id = ? ORDER BY date";
+        String query = "SELECT * FROM orders WHERE user_id = ? ORDER BY date DESC";
         List<Order> orders = new ArrayList<>();
 
         try (PreparedStatement statement = connection.prepareStatement(query)) {
