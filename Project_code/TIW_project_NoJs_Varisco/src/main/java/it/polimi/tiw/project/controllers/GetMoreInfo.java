@@ -22,7 +22,6 @@ import java.util.List;
 @WebServlet("/GetMoreInfo")
 public class GetMoreInfo extends HttpServlet {
 
-    //TODO: prendi il cookie per trovare n prodotti gia presi
     private static final long serialVersionUID = 1L;
     private Connection connection = null;
 
