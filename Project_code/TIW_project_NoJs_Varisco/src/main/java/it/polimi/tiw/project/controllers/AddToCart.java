@@ -153,16 +153,17 @@ public class AddToCart extends HttpServlet {
             } else {
                 if (sup.getSupplier().getShipPolicies() == null) {
                     sup.setShip_cost(0);
-                    return;
-                }
-                for (ShipPolicy policy : sup.getSupplier().getShipPolicies()) {
-                    if (quantity > policy.getMin() && quantity <= policy.getMax()) {
-                        sup.setShip_cost((float)policy.getPrice());
-                        break;
+                }else {
+                    for (ShipPolicy policy : sup.getSupplier().getShipPolicies()) {
+                        if (quantity > policy.getMin() && quantity <= policy.getMax()) {
+                            sup.setShip_cost((float) policy.getPrice());
+                            break;
+                        }
                     }
                 }
             }
         }
     }
+
 
 }
