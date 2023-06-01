@@ -97,7 +97,6 @@ public class GetMoreInfo extends HttpServlet {
     private void setAsSeen(HttpServletRequest request, HttpServletResponse response, int productId) {
         String value;
         List<Integer> lastSeenProducts = new ArrayList<>();
-        //TODO: distinguere tra i vari utenti
 
         Cookie[] cookies = request.getCookies();
         Cookie c = null;

@@ -19,7 +19,6 @@ import java.util.List;
 public class RemoveFromCart extends HttpServlet {
     private static final long serialVersionUID = 1L;
 
-    //TODO: controlla correttezza
 
     public RemoveFromCart() {
         super();
