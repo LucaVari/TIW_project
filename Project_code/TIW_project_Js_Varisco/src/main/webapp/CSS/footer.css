@@ -1,0 +1,20 @@
+footer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background-color: #cecece;
+    padding: 20px;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 14px;
+    color: #333333;
+}
+
+.footer_first_div {
+    float: left;
+}
+
+.footer_second_div {
+    float: right;
+    margin-right: 40px;
+}
