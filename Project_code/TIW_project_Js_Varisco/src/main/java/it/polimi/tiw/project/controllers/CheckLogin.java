@@ -51,7 +51,8 @@ public class CheckLogin extends HttpServlet {
                 throw new Exception("Missing or empty credential value");
 
         }catch (Exception e) {
-            response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Missing parameters");
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            response.getWriter().println("Missing parameters");
             return;
         }
 
@@ -61,20 +62,20 @@ public class CheckLogin extends HttpServlet {
         try {
             u = usr.checkCredentials(mail, pwd);
         } catch (SQLException e) {
-            // throw new ServletException(e);
-            response.sendError(HttpServletResponse.SC_BAD_GATEWAY, "Failure in database credential checking");
+            response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+            response.getWriter().println("Failed to check credentials");
             return;
         }
         String path;
         if (u == null) {
-            path = "/login.jsp";
-            request.setAttribute("errorMsg", "Incorrect username or password");
-            RequestDispatcher dispatcher = request.getRequestDispatcher(path);
-            dispatcher.forward(request, response);
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            response.getWriter().println("Incorrect credentials");
         } else {
             request.getSession().setAttribute("user", u);
-            path = getServletContext().getContextPath() + "/GoToHome";
-            response.sendRedirect(path);
+            response.setStatus(HttpServletResponse.SC_OK);
+            response.setContentType("application/json");
+            response.setCharacterEncoding("UTF-8");
+            response.getWriter().println(mail);
         }
     }
 
