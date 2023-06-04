@@ -8,6 +8,10 @@ import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.annotation.MultipartConfig;
 
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
@@ -63,9 +67,13 @@ public class CheckLogin extends HttpServlet {
         } else {
             request.getSession().setAttribute("user", user);
             response.setStatus(HttpServletResponse.SC_OK);
+
+            Gson gson = new GsonBuilder().create();
+            String json = gson.toJson(user);
+
             response.setContentType("application/json");
             response.setCharacterEncoding("UTF-8");
-            response.getWriter().println(usrn);
+            response.getWriter().write(json);
         }
     }
 
