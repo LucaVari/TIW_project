@@ -1,5 +1,8 @@
 package it.polimi.tiw.project.controllers;
 
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonObject;
 import it.polimi.tiw.project.beans.*;
 import it.polimi.tiw.project.dao.ProductDAO;
 import it.polimi.tiw.project.dao.ShopProductDAO;
@@ -43,7 +46,8 @@ public class GetMoreInfo extends HttpServlet {
         try {
             productId = Integer.parseInt(request.getParameter("productId"));
         } catch (NumberFormatException | NullPointerException e) {
-            response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Incorrect param values");
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            response.getWriter().println("Incorrect param values");
             return;
         }
 
@@ -55,7 +59,8 @@ public class GetMoreInfo extends HttpServlet {
         try {
             specificProduct = pdr.getProductById(productId);
         } catch (SQLException e) {
-            response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Not possible to recover product");
+            response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+            response.getWriter().println("Not possible to recover product");
             return;
         }
 
@@ -66,29 +71,25 @@ public class GetMoreInfo extends HttpServlet {
         try {
             supplierList = spPdr.getAllSupplier(productId);
         } catch (SQLException e) {
-            response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Not possible to recover shop products");
+            response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+            response.getWriter().println("Not possible to recover shop product");
             return;
         }
 
-        this.findTotalAndPrice(request, response, supplierList);
-        request.setAttribute("supplierList", supplierList);
-        request.setAttribute("specificProduct", specificProduct);
 
+        Gson gson = new GsonBuilder().create();
+        JsonObject jsonObject = new JsonObject();
+        jsonObject.addProperty("supplierList", gson.toJson(supplierList));
+        jsonObject.addProperty("specificProduct", gson.toJson(specificProduct));
 
-        String keyWord = request.getParameter("keyWords");
-        String path = null;
+        String json = gson.toJson(jsonObject);
 
-        //check if keyWord attribute is null
-        if (keyWord == null || keyWord.equals("")) {
-            path = "/WEB-INF/result.jsp";
+        response.setStatus(HttpServletResponse.SC_OK);
 
-        } else {
-            path = "/FindResults";
-            request.setAttribute("keyWords", keyWord);
-        }
+        response.setContentType("application/json");
+        response.setCharacterEncoding("UTF-8");
+        response.getWriter().write(json);
 
-        RequestDispatcher dispatcher = request.getRequestDispatcher(path);
-        dispatcher.forward(request, response);
 
 
     }
@@ -142,43 +143,5 @@ public class GetMoreInfo extends HttpServlet {
         }
     }
 
-    private void findTotalAndPrice(HttpServletRequest request, HttpServletResponse response, List<ShopProduct> supplierList) {
-        List<SupplierCart> cart = (List<SupplierCart>) request.getSession().getAttribute("cart");
-        if (cart == null) {
-            //for each supplier in the list set price to 0
-            for (ShopProduct sp : supplierList) {
-                sp.setTotalProdQuantity(0);
-                sp.setTotalProdPrice(0);
-            }
-            return;
-        }
-        for (ShopProduct sp : supplierList) {
-            int totalProduuct = 0;
-            float totalPrice = 0;
-            boolean found = false;
-            for (SupplierCart sc : cart) {
-                if (sc.getSupplier().getId() == sp.getSupplier().getId()) {
-                    for (CartProduct p : sc.getItems()) {
-                        found = true;
-                        totalProduuct += p.getAmount();
-                        float currPrice = (float)p.getShopProduct().getSell_price();
-                        int currAmount = p.getAmount();
-                        float tempPrice = (currPrice*currAmount);
-                        totalPrice = totalPrice + tempPrice;
-                    }
-                    break;
-                }
-            }
-            if (!found) {
-                sp.setTotalProdQuantity(0);
-                sp.setTotalProdPrice(0);
-            } else {
-                sp.setTotalProdQuantity(totalProduuct);
-                sp.setTotalProdPrice(totalPrice);
-            }
-        }
-
-
-    }
 }
 

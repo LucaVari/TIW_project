@@ -1,5 +1,7 @@
 package it.polimi.tiw.project.controllers;
 
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 import it.polimi.tiw.project.beans.ShopProduct;
 import it.polimi.tiw.project.dao.ShopProductDAO;
 import it.polimi.tiw.project.utils.ConnectionHandler;
@@ -18,13 +20,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 
-@WebServlet("/GoToHome")
-public class GoToHome extends HttpServlet {
+@WebServlet("/GetRecommendedProduct")
+public class GetRecommendedProduct extends HttpServlet {
     private static final long serialVersionUID = 1L;
     private Connection connection = null;
 
 
-    public GoToHome() {
+    public GetRecommendedProduct() {
         super();
     }
 
@@ -63,8 +65,9 @@ public class GoToHome extends HttpServlet {
                 ShopProduct shopProduct = shopProductDAO.getShopProductByIdMinSellPrice(lastSeenProductsId.get(i));
                 showCaseProducts.add(shopProduct);
             } catch (SQLException e) {
-                e.printStackTrace();
-                response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Not possible to recover products");
+                response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+                response.getWriter().println("Internal server error, retry later");
+                return;
             }
         }
 
@@ -85,16 +88,21 @@ public class GoToHome extends HttpServlet {
                     }
                 }
             } catch (SQLException e) {
-                e.printStackTrace();
-                response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Not possible to recover products");
+                response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+                response.getWriter().println("Internal server error, retry later");
+                return;
             }
         }
 
+        response.setStatus(HttpServletResponse.SC_OK);
 
-        request.setAttribute("showCaseProducts", showCaseProducts);
-        String path = "/WEB-INF/home.jsp";
-        RequestDispatcher dispatcher = request.getRequestDispatcher(path);
-        dispatcher.forward(request, response);
+        Gson gson = new GsonBuilder().create();
+        String json = gson.toJson(showCaseProducts);
+
+        response.setContentType("application/json");
+        response.setCharacterEncoding("UTF-8");
+        response.getWriter().write(json);
+
     }
 
 
