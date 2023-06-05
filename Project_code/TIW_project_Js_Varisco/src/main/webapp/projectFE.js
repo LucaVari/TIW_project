@@ -34,7 +34,6 @@
         });
     }
 
-
     function WelcomeMessage(_username, messagebox, messagecontainer) {
         this.username = _username;
         this.messagebox = messagebox;
@@ -148,23 +147,112 @@
             //check if the input is empty
             if (this.searchInput.value === "") {
                 this.errorMessage.textContent = "Please insert a product name";
-                this.errorMessage.style.display = "block";
             } else {
-                makeCall("GET", "FindResults", null,
+                makeCall("GET", "FindResults?keyWords=" + searchInput.value, null,
                     function (req) {
                         if (req.readyState === 4) {
                             var message = req.responseText;
                             if (req.status === 200) {
-                                var products = JSON.parse(req.responseText);
-                                self.update(products);
+                                var results = JSON.parse(req.responseText);
+                                orchestrator.displaySearchResults(results, searchInput.value);
                             } else if (req.status === 500) {
-                                console.error(message);
+                                errorMessage.textContent = message;
+                            } else if (req.status === 400) {
+                                errorMessage.textContent = message;
+                            } else if (req.status === 204) {
+                                errorMessage.textContent = "Not possible to recover shop product";
                             }
                         }
                     }
                 );
             }
         });
+
+        this.hide = function () {
+            this.searchBarBox.style.display = "none";
+        }
+
+        this.show = function () {
+            this.searchBarBox.style.display = "block";
+        }
+    }
+
+    function SearchList(resultsBox, keyWordText, resultsList, orchestrator) {
+        this.resultsBox = resultsBox;
+        this.keyWordText = keyWordText;
+        this.resultsList = resultsList;
+        this.orchestrator = orchestrator;
+
+        this.hide = function () {
+            this.resultsBox.style.display = "none";
+        }
+
+        this.show = function (results, keyWord) {
+            this.update(results, keyWord);
+            this.resultsBox.style.display = "block";
+        }
+
+        this.update = function (results, keyWord) {
+            var keyWordText = document.getElementById("keyWord");
+            keyWordText.textContent = keyWord;
+
+            var resultsList = document.getElementById("result_list");
+            resultsList.innerHTML = "";
+
+            results.forEach(function (result) {
+                var resultProductDiv = document.createElement("div");
+                resultProductDiv.setAttribute("id", "result_product");
+
+                var productCodeSpan = document.createElement("span");
+                productCodeSpan.setAttribute("id", "res_product_code");
+                productCodeSpan.textContent = result.product.id;
+                resultProductDiv.appendChild(document.createTextNode("Cod: "));
+                resultProductDiv.appendChild(productCodeSpan);
+                resultProductDiv.appendChild(document.createTextNode(" \u2192 "));
+
+                var productNameSpan = document.createElement("span");
+                productNameSpan.setAttribute("id", "res_product_name");
+                productNameSpan.textContent = result.product.name;
+                resultProductDiv.appendChild(productNameSpan);
+
+                var sellPriceParagraph = document.createElement("p");
+                var sellPriceSpan = document.createElement("span");
+                sellPriceSpan.setAttribute("id", "res_sell_price");
+                sellPriceSpan.textContent = result.sell_price + " €";
+                sellPriceParagraph.appendChild(document.createTextNode("Prezzo: "));
+                sellPriceParagraph.appendChild(sellPriceSpan);
+
+                var productListForm = document.createElement("form");
+                productListForm.setAttribute("id", "product_list_form");
+                productListForm.setAttribute("action", "");
+
+                var infoButton = document.createElement("input");
+                infoButton.setAttribute("class", "info_button");
+                infoButton.setAttribute("type", "button");
+                infoButton.setAttribute("value", "Info");
+
+                productListForm.appendChild(infoButton);
+
+                resultsList.appendChild(resultProductDiv);
+                resultsList.appendChild(sellPriceParagraph);
+                resultsList.appendChild(productListForm);
+
+                infoButton.addEventListener("click", function () {
+                    console.log("Product clicked:", result.product.id);
+                    makeCall("GET", "GetMoreInfo?productId=" + result.product.id, null, function (req) {
+                        if (req.readyState === 4) {
+                            var message = req.responseText;
+                            if (req.status === 200) {
+                                var productInfo = JSON.parse(req.responseText);
+                                orchestrator.displayProductInfo(productInfo);
+                            } else if (req.status === 400) {
+                                alert("Bad request");
+                            }
+                        }
+                    });
+                });
+            });
+        };
 
 
     }
@@ -311,7 +399,6 @@
 
     function PageOrchestrator() {
 
-
         this.start = function () {
             cart = [];
             header = new Header({
@@ -322,7 +409,9 @@
                 "orchestrator": this
             });
             welcomeText = new WelcomeMessage(sessionStorage.getItem("name") + " " + sessionStorage.getItem("surname"), document.getElementById("welcome_message_box"), document.getElementById("id_username"));
+            searchBar = new SearchBar(document.getElementById("search_bar_box"), document.getElementById("search_form"), document.getElementById("search_bar"), document.getElementById("search_button"),document.getElementById("error_message"), this);
             lastSeenProd = new LastSeenProduct(document.getElementById("recommended_products_box"), document.getElementById("recommended_products_list"), this);
+            searchList = new SearchList(document.getElementById("result_list_box"), document.getElementById("keyWord"), document.getElementById(result_list), this);
             productInfo = new ProdInfo({
                 "productInfoBox": document.getElementById("product_info_box"),
                 "infoName": document.getElementById("info_name"),
@@ -337,6 +426,8 @@
 
             welcomeText.show();
             lastSeenProd.show();
+            searchBar.show();
+            searchList.hide();
             productInfo.hide();
             cartDisplay.hide();
 
@@ -345,25 +436,37 @@
             })
         }
 
-
         this.resetToHome = function () {
             welcomeText.show();
             lastSeenProd.show();
+            searchBar.show();
+            searchList.hide();
             productInfo.hide();
             cartDisplay.hide();
         }
 
-
         this.displayProductInfo = function (product) {
             welcomeText.hide();
             lastSeenProd.hide();
+            searchBar.hide();
             productInfo.show(product);
+            cartDisplay.hide();
+        }
+
+        this.displaySearchResults = function (products, keyWord) {
+            welcomeText.hide();
+            lastSeenProd.hide();
+            searchBar.hide();
+            searchList.show(products, keyWord);
+            productInfo.hide();
             cartDisplay.hide();
         }
 
         this.showCart = function () {
             welcomeText.hide();
             lastSeenProd.hide();
+            searchBar.hide();
+            searchList.hide();
             productInfo.hide();
             cartDisplay.show();
         }
