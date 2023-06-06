@@ -4,7 +4,7 @@
 
 
     // page components
-    let header, welcomeText, searchBar, lastSeenProd, searchList, productInfo, cartDisplay, OrderDisplay,
+    let header, welcomeText, searchBar, lastSeenProd, searchList, productInfo, cartDisplay, orderDisplay,
         pageOrchestrator = new PageOrchestrator(); // main controller
 
     window.addEventListener("load", () => {
@@ -30,7 +30,7 @@
             this.orchesrator.showCart();
         });
         this.header_goToOrders.addEventListener('click', () => {
-            this.orchesrator.resetToHome();
+            this.orchesrator.showOrders();
         });
     }
 
@@ -273,7 +273,6 @@
 
         this.show = function (productInfo) {
             this.productInfoBox.style.display = "block";
-            ;
             var self = this;
             var product = JSON.parse(productInfo.specificProduct);
             self.name.textContent = product.name;
@@ -319,11 +318,11 @@
                 shippingPolicyList.appendChild(freeShipping);
 
                 var totalProdQuantity = document.createElement('p');
-                totalProdQuantity.textContent = 'Prodotti già nel carrello: ' + "0";
+                totalProdQuantity.textContent = 'Prodotti già nel carrello: ' + self.findTotalProdQuantity(supplier.supplier.id);
                 infoSupplier.appendChild(totalProdQuantity);
 
                 var totalProdPrice = document.createElement('p');
-                totalProdPrice.textContent = 'Spesa parziale: ' + "0" + ' €';
+                totalProdPrice.textContent = 'Spesa parziale: ' + self.findTotalProdPrice(supplier.supplier.id) + ' €';
                 infoSupplier.appendChild(totalProdPrice);
 
 
@@ -358,19 +357,30 @@
                                 }
                             }
                             if (!foundP) {
-                                cart[i].products.push({product: product, quantity: parseInt(quantityInput.value)});
+                                cart[i].products.push({
+                                    product: product,
+                                    quantity: parseInt(quantityInput.value),
+                                    list_price: parseFloat(supplier.list_price),
+                                    sell_price: parseFloat(supplier.sell_price)
+                                });
                             }
                         }
                     }
                     if (!foundS) {
                         cart.push({
-                            supplier: supplier,
-                            products: [{product: product, quantity: parseInt(quantityInput.value)}]
+                            supplier: supplier.supplier,
+                            products: [{
+                                product: product,
+                                quantity: parseInt(quantityInput.value),
+                                list_price: parseFloat(supplier.list_price),
+                                sell_price: parseFloat(supplier.sell_price)
+                            }]
                         });
                     }
 
                     sessionStorage.setItem("cart", JSON.stringify(cart));
-
+                    console.log(cart);
+                    self.orchestrator.updateCart();
                     self.orchestrator.showCart();
                 });
 
@@ -379,20 +389,255 @@
                 self.infoSupplierList.appendChild(infoSupplier);
             });
 
+        };
 
-        }
+        this.findTotalProdQuantity = function (sup) {
+            var total = 0;
+            //iterate the cart and find the supplier
+            for (var i = 0; i < cart.length; i++) {
+                if (cart[i].supplier.id === sup) {
+                    //iterate the products and find the product
+                    for (let j = 0; j < cart[i].products.length; j++) {
+                        total += cart[i].products[j].quantity;
+                    }
+                }
+            }
+            return total;
+        };
+
+        this.findTotalProdPrice = function (sup) {
+            var total = 0;
+            //iterate the cart and find the supplier
+            for (var i = 0; i < cart.length; i++) {
+                if (cart[i].supplier.id === sup) {
+                    //iterate the products and find the product
+                    for (let j = 0; j < cart[i].products.length; j++) {
+                        total += cart[i].products[j].quantity * cart[i].products[j].sell_price;
+                    }
+                }
+            }
+            return total.toFixed(2);
+        };
     }
 
-    function CartDisplay(cartbox) {
-        this.cartbox = cartbox;
+    function CartDisplay(options) {
+        this.cartBox = options["cartBox"];
+        this.cartList = options["cartList"];
+        this.cartEmptyMessage = options["cartEmptyMessage"];
+        this.cartSupplierName = options["cartSupplierName"];
+        this.cartItems = options["cartItems"];
+        this.cartTotalPrice = options["cartTotalPrice"];
+        this.cartShipPrice = options["cartShipPrice"];
+        this.orchestrator = options["orchestrator"];
 
         this.show = function () {
-            this.cartbox.style.display = "block";
-            ;
-        }
+            this.cartBox.style.display = "block";
+        };
 
         this.hide = function () {
-            this.cartbox.style.display = "none";
+            this.cartBox.style.display = "none";
+        };
+
+        this.update = function () {
+            var self = this;
+            var cartContainer = document.getElementById('cart');
+            cartContainer.innerHTML = '';
+
+            if (cart.length === 0) {
+                self.cartList.style.display = "none";
+                self.cartEmptyMessage.style.display = "block";
+            } else {
+                self.cartList.style.display = "block";
+                self.cartEmptyMessage.style.display = "none";
+
+
+                cart.forEach(function (cartSupplier) {
+                    var supplierLi = document.createElement('li');
+                    supplierLi.setAttribute('id', 'cart_supplier');
+
+                    var supplierHeader = document.createElement('h4');
+                    supplierHeader.innerHTML = 'Fornitore: <span id="cart_supplier_name">' + cartSupplier.supplier.name + '</span>';
+                    supplierLi.appendChild(supplierHeader);
+
+                    var itemList = document.createElement('ul');
+                    itemList.setAttribute('id', 'cart_items');
+
+                    cartSupplier.products.forEach(function (product) {
+                        var itemLi = document.createElement('li');
+                        itemLi.setAttribute('id', 'cart_item');
+
+                        var itemName = document.createElement('p');
+                        itemName.innerHTML = '<span id="cart_item_name">' + product.product.name + '</span>';
+                        itemLi.appendChild(itemName);
+
+                        var itemSellPrice = document.createElement('p');
+                        itemSellPrice.innerHTML = 'Costo singolo: <span id="cart_item_sell_price">' + product.sell_price + '</span> €';
+                        itemLi.appendChild(itemSellPrice);
+
+                        var itemQuantity = document.createElement('p');
+                        itemQuantity.innerHTML = 'Quantità: <span id="cart_item_quantity">' + product.quantity + '</span>';
+                        itemLi.appendChild(itemQuantity);
+
+                        var itemImage = document.createElement('img');
+                        itemImage.setAttribute('id', 'cart_item_image');
+                        itemImage.setAttribute('src', "data:image/jpeg;base64," + product.product.image);
+                        itemImage.setAttribute('alt', '');
+                        itemLi.appendChild(itemImage);
+
+                        var removeForm = document.createElement('form');
+                        removeForm.setAttribute('id', 'cart_item_remove');
+                        removeForm.setAttribute('action', '');
+
+                        var removeButton = document.createElement('input');
+                        removeButton.setAttribute('type', 'button');
+                        removeButton.setAttribute('value', 'Rimuovi');
+                        removeForm.appendChild(removeButton);
+
+                        removeButton.addEventListener('click', function () {
+                            //iterate the cart and find the product to remove
+                            for (var i = 0; i < cart.length; i++) {
+                                if (cart[i].supplier.id === cartSupplier.supplier.id) {
+                                    //iterate the products and find the product
+                                    for (let j = 0; j < cart[i].products.length; j++) {
+                                        if (cart[i].products[j].product.id === product.product.id) {
+                                            cart[i].products.splice(j, 1);
+                                            if (cart[i].products.length === 0) {
+                                                cart.splice(i, 1);
+                                            }
+                                            break;
+                                        }
+                                    }
+                                }
+                            }
+                            sessionStorage.setItem("cart", JSON.stringify(cart));
+                            self.orchestrator.updateCart();
+                        });
+
+                        itemLi.appendChild(removeForm);
+                        itemList.appendChild(itemLi);
+                    });
+
+                    supplierLi.appendChild(itemList);
+
+                    var supplierTotalPrice = document.createElement('p');
+                    supplierTotalPrice.innerHTML = 'Totale fornitore: <span id="cart_total_price">' + "calcola" + '</span> €';
+                    supplierLi.appendChild(supplierTotalPrice);
+
+                    var supplierShipPrice = document.createElement('p');
+                    supplierShipPrice.innerHTML = 'Totale spedizione: <span id="cart_ship_price">' + "calcola" + '</span> €';
+                    supplierLi.appendChild(supplierShipPrice);
+
+                    var orderForm = document.createElement('form');
+                    orderForm.setAttribute('id', 'cart_supplier_order');
+                    orderForm.setAttribute('action', '');
+
+                    var orderButton = document.createElement('input');
+                    orderButton.setAttribute('type', 'button');
+                    orderButton.setAttribute('value', 'Ordina');
+                    orderForm.appendChild(orderButton);
+
+                    orderButton.addEventListener('click', function () {
+                        makeCall("POST", 'CreateOrder', JSON.stringify(cartSupplier), function (req) {
+                            if (req.readyState === XMLHttpRequest.DONE) {
+                                var message = req.responseText;
+                                if (req.status === 200) {
+                                    //remove cartSupplier from cart
+                                    for (var i = 0; i < cart.length; i++) {
+                                        if (cart[i].supplier.id === cartSupplier.supplier.id) {
+                                            cart.splice(i, 1);
+                                            break;
+                                        }
+                                    }
+                                    sessionStorage.setItem("cart", JSON.stringify(cart));
+                                    self.orchestrator.showOrders();
+                                } else {
+                                    alert(message);
+                                }
+                            }
+                        });
+                    });
+
+                    supplierLi.appendChild(orderForm);
+
+                    cartContainer.appendChild(supplierLi);
+                });
+
+            }
+        };
+
+
+    }
+
+    function OrderDisplay(orderBox, orderTable, order) {
+        this.orderBox = orderBox;
+        this.orderTable = orderTable;
+        this.order = order
+
+        this.show = function () {
+            this.orderBox.style.display = "block";
+        }
+
+
+        this.hide = function () {
+            this.orderBox.style.display = "none";
+        }
+
+        this.update = function () {
+            makeCall("GET", 'GetOrders', null, function (req) {
+                if (req.readyState === XMLHttpRequest.DONE) {
+                    var message = req.responseText;
+                    if (req.status === 200) {
+                        var orders = JSON.parse(req.responseText);
+                        var orderTable = document.getElementById("order_table");
+                        //get Table Body
+                        var tableBody = orderTable.getElementsByTagName('tbody')[0];
+                        tableBody.innerHTML = "";
+
+                        orders.forEach(function (order) {
+                            var orderRow = document.createElement('tr');
+
+                            var orderId = document.createElement('td');
+                            orderId.innerText = order.id;
+                            orderRow.appendChild(orderId);
+
+                            var orderDate = document.createElement('td');
+                            orderDate.innerText = order.date;
+                            orderRow.appendChild(orderDate);
+
+                            var orderTotalPrice = document.createElement('td');
+                            orderTotalPrice.innerText = order.totalPrice;
+                            orderRow.appendChild(orderTotalPrice);
+
+                            var orderSupplier = document.createElement('td');
+                            orderSupplier.innerText = order.supplierName;
+                            orderRow.appendChild(orderSupplier);
+
+                            var orderAddress = document.createElement('td');
+                            orderAddress.innerText = order.addrStreet + ', ' + order.addrCap + ' ' + order.addrCity + ', ' + order.addrCountry;
+                            orderRow.appendChild(orderAddress);
+
+                            var orderProducts = document.createElement('td');
+                            var productList = document.createElement('ul');
+
+                            order.products.forEach(function (product) {
+                                var listItem = document.createElement('li');
+                                listItem.innerText = product.name + ' - ' + product.price + ' € x ' + product.quantity;
+                                productList.appendChild(listItem);
+                            });
+
+                            orderProducts.appendChild(productList);
+                            orderRow.appendChild(orderProducts);
+
+                            orderTable.appendChild(orderRow);
+                        });
+
+                    } else if (req.status === 204){
+                        document.getElementById("order_table").innerHTML = "Non hai ancora effettuato nessun ordine";
+                    } else if (req.status === 500) {
+                        document.getElementById("order_table").innerHTML = "Errore del server, riprova più tardi";
+                    }
+                }
+            });
         }
     }
 
@@ -409,7 +654,7 @@
                 "orchestrator": this
             });
             welcomeText = new WelcomeMessage(sessionStorage.getItem("name") + " " + sessionStorage.getItem("surname"), document.getElementById("welcome_message_box"), document.getElementById("id_username"));
-            searchBar = new SearchBar(document.getElementById("search_bar_box"), document.getElementById("search_form"), document.getElementById("search_bar"), document.getElementById("search_button"),document.getElementById("error_message"), this);
+            searchBar = new SearchBar(document.getElementById("search_bar_box"), document.getElementById("search_form"), document.getElementById("search_bar"), document.getElementById("search_button"), document.getElementById("error_message"), this);
             lastSeenProd = new LastSeenProduct(document.getElementById("recommended_products_box"), document.getElementById("recommended_products_list"), this);
             searchList = new SearchList(document.getElementById("result_list_box"), document.getElementById("keyWord"), document.getElementById(result_list), this);
             productInfo = new ProdInfo({
@@ -422,14 +667,27 @@
                 "infoSupplierList": document.getElementById("info_supplier_list"),
                 "orchestrator": this
             });
-            cartDisplay = new CartDisplay(document.getElementById("cart_box"));
+            cartDisplay = new CartDisplay({
+                "cartBox": document.getElementById("cart_box"),
+                "cartEmptyMessage": document.getElementById("cart_empty_message"),
+                "cartList": document.getElementById("cart"),
+                "cartSupplierName": document.getElementById("cart_supplier_name"),
+                "cartItems": document.getElementById("cart_items"),
+                "cartTotalPrice": document.getElementById("cart_total_price"),
+                "cartShipPrice": document.getElementById("cart_ship_price"),
+                "orchestrator": this,
+            });
+            orderDisplay = new OrderDisplay(document.getElementById("order_box"), document.getElementById("order_table"), document.getElementById("order"));
 
             welcomeText.show();
             lastSeenProd.show();
             searchBar.show();
             searchList.hide();
             productInfo.hide();
+            cartDisplay.update();
             cartDisplay.hide();
+            orderDisplay.update();
+            orderDisplay.hide();
 
             document.querySelector("a[href='Logout']").addEventListener('click', () => {
                 window.sessionStorage.removeItem('username');
@@ -443,6 +701,7 @@
             searchList.hide();
             productInfo.hide();
             cartDisplay.hide();
+            orderDisplay.hide();
         }
 
         this.displayProductInfo = function (product) {
@@ -451,6 +710,7 @@
             searchBar.hide();
             productInfo.show(product);
             cartDisplay.hide();
+            orderDisplay.hide();
         }
 
         this.displaySearchResults = function (products, keyWord) {
@@ -460,6 +720,7 @@
             searchList.show(products, keyWord);
             productInfo.hide();
             cartDisplay.hide();
+            orderDisplay.hide();
         }
 
         this.showCart = function () {
@@ -469,6 +730,29 @@
             searchList.hide();
             productInfo.hide();
             cartDisplay.show();
+            orderDisplay.hide();
+
+        }
+
+        this.updateCart = function () {
+            cartDisplay.update()
+            this.showCart();
+        }
+
+        this.showOrders = function () {
+            welcomeText.hide();
+            lastSeenProd.hide();
+            searchBar.hide();
+            searchList.hide();
+            productInfo.hide();
+            cartDisplay.update();
+            cartDisplay.hide();
+            orderDisplay.show();
+        }
+
+        this.reloadAndShowOrders = function () {
+            orderDisplay.update();
+            this.showOrders();
         }
 
     }

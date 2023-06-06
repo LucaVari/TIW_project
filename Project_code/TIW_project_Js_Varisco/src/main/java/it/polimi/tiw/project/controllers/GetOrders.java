@@ -1,5 +1,7 @@
 package it.polimi.tiw.project.controllers;
 
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 import it.polimi.tiw.project.beans.*;
 import it.polimi.tiw.project.dao.OrderDAO;
 import it.polimi.tiw.project.utils.ConnectionHandler;
@@ -15,13 +17,13 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;
 
-@WebServlet("/GoToOrders")
-public class GoToOrders extends HttpServlet {
+@WebServlet("/GetOrders")
+public class GetOrders extends HttpServlet {
     private static final long serialVersionUID = 1L;
     private Connection connection = null;
 
 
-    public GoToOrders() {
+    public GetOrders() {
         super();
     }
 
@@ -38,17 +40,26 @@ public class GoToOrders extends HttpServlet {
         try {
             orders = orderDAO.findOrdersByUser(u.getId());
         } catch (SQLException e) {
-            response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Not possible to recover orders");
+            response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+            response.getWriter().println("Not possible to recover orders");
             return;
         }
 
-        //set orders as attribute
-        request.setAttribute("orders", orders);
+        if (orders == null) {
+            response.setStatus(HttpServletResponse.SC_NO_CONTENT);
+            response.getWriter().println("No order found");
+            return;
+        }
 
-        //redirect to order.jsp
-        String path = "/WEB-INF/order.jsp";
-        RequestDispatcher dispatcher = request.getRequestDispatcher(path);
-        dispatcher.forward(request, response);
+        Gson gson = new GsonBuilder().create();
+
+        String json = gson.toJson(orders);
+
+        response.setStatus(HttpServletResponse.SC_OK);
+
+        response.setContentType("application/json");
+        response.setCharacterEncoding("UTF-8");
+        response.getWriter().write(json);
     }
 
     public void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
