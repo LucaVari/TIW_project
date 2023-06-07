@@ -72,6 +72,44 @@ body {
 }
 
 
+.hover-window-container {
+    position: relative;
+    display: flex;
+}
+
+div#hover-window-text {
+    display: none;
+    position: absolute;
+    top: -60px;
+    z-index: 1;
+    background: #568dff;
+    padding: 8px;
+    font-size: 1rem;
+    color: #fff;
+    border-radius: 2px;
+    animation: fadeIn 0.6s;
+}
+
+div#hover-window-text:before {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    margin-left: -8px;
+    border: 8px solid transparent;
+    border-top: 8px solid #8cb0ff;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+
 .product-image {
     height: 20px;
     object-fit: contain;
