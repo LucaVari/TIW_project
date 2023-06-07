@@ -7,9 +7,16 @@ public class ShopProduct {
     Supplier supplier;
     double list_price;
     double sell_price;
+    int quantity;
 
-    float totalProdPrice;
-    int totalProdQuantity;
+
+    public int getQuantity() {
+        return quantity;
+    }
+
+    public void setQuantity(int quantity) {
+        this.quantity = quantity;
+    }
 
     public Product getProduct() {
         return product;
@@ -44,19 +51,5 @@ public class ShopProduct {
         this.sell_price = sell_price;
     }
 
-    public float getTotalProdPrice() {
-        return totalProdPrice;
-    }
 
-    public void setTotalProdPrice(float totalProdPrice) {
-        this.totalProdPrice = totalProdPrice;
-    }
-
-    public int getTotalProdQuantity() {
-        return totalProdQuantity;
-    }
-
-    public void setTotalProdQuantity(int totalProdQuantity) {
-        this.totalProdQuantity = totalProdQuantity;
-    }
-}
+   }

@@ -1,7 +1,10 @@
 package it.polimi.tiw.project.controllers;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import it.polimi.tiw.project.beans.*;
 import it.polimi.tiw.project.dao.OrderDAO;
+import it.polimi.tiw.project.dao.ShopProductDAO;
+import it.polimi.tiw.project.dao.SupplierDAO;
 import it.polimi.tiw.project.utils.ConnectionHandler;
 
 import javax.servlet.RequestDispatcher;
@@ -10,6 +13,7 @@ import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import java.io.BufferedReader;
 import java.io.IOException;
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -31,86 +35,132 @@ public class OrderProducts extends HttpServlet {
     }
 
     public void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-        int supplierId;
-        List<SupplierCart> cart;
+        Cart cart;
+        String cartString;
 
         try {
-            supplierId = Integer.parseInt(request.getParameter("supplierId"));
-        } catch (NumberFormatException | NullPointerException e) {
-            response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Incorrect param values");
+            cartString = request.getParameter("cart");
+
+            //convert the string to a cart object
+            ObjectMapper objectMapper = new ObjectMapper();
+            cart = objectMapper.readValue(cartString, Cart.class);
+
+        } catch (IOException e) {
+            response.sendError(HttpServletResponse.SC_BAD_REQUEST);
+            response.getWriter().println("Incorrect param values");
             return;
         }
 
-        cart = (List<SupplierCart>) request.getSession().getAttribute("cart");
-        if (cart == null) {
-            response.sendError(HttpServletResponse.SC_BAD_REQUEST, "No cart found");
+        //control if the cart info are correct
+        if (cart == null || cart.getSupplier() == null || cart.getProducts() == null || cart.getProducts().isEmpty()) {
+            response.sendError(HttpServletResponse.SC_BAD_REQUEST);
+            response.getWriter().println("Incorrect param values");
             return;
         }
 
 
-        //check the supplier id in the cart
-        SupplierCart orderCart = null;
-        for (SupplierCart supplierCart : cart) {
-            if (supplierCart.getSupplier().getId() == supplierId) {
-                orderCart = supplierCart;
-                //remove the supplier from the cart
-                cart.remove(supplierCart);
-                break;
+        //check if the information correspond to database info
+        ShopProductDAO shopProductDAO = new ShopProductDAO(connection);
+        List<ShopProduct> shopProducts = new ArrayList<>();
+        for (ShopProduct cartProduct : cart.getProducts()) {
+            try {
+                shopProducts.add(shopProductDAO.getShopProductById(cartProduct.getProduct().getId(), cart.getSupplier().getId()));
+            } catch (SQLException e) {
+                response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Not possible to recover shop products");
+                return;
+            }
+        }
+        for (ShopProduct shopProduct : shopProducts) {
+            if (shopProduct.getSell_price() != cart.getProducts().get(shopProducts.indexOf(shopProduct)).getSell_price()) {
+                response.sendError(HttpServletResponse.SC_BAD_REQUEST);
+                response.getWriter().println("Data in the cart aren't correct, try to log out and log in again");
+                return;
             }
         }
 
-        //if the supplier id is not in the cart return an error
-        if (orderCart == null) {
-            response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Supplier not in the cart");
+        Order order = new Order();
+        order.setSupplierId(cart.getSupplier().getId());
+        order.setSupplierName(cart.getSupplier().getName());
+
+        order.setTotalPrice(getTotalPrice(cart));
+        if (order.getTotalPrice() == -1) {
+            response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+            response.getWriter().println("Not possible to recover supplier");
             return;
         }
 
-        //create order class from orderCart
-        Order order = new Order();
-        order.setSupplierId(orderCart.getSupplier().getId());
-        order.setSupplierName(orderCart.getSupplier().getName());
-        order.setTotalPrice(orderCart.getTotal()+orderCart.getShip_cost());
 
-        //get user from session
         User u = (User) request.getSession().getAttribute("user");
-
         order.setUserId(u.getId());
         order.setAddrCountry(u.getAddr_country());
         order.setAddrCity(u.getAddr_city());
         order.setAddrStreet(u.getAddr_street());
         order.setAddrCap(u.getAddr_cap());
 
-        //get the today date
         java.util.Date today = new java.util.Date();
         order.setDate(new java.sql.Date(today.getTime()));
 
-        //get the list of products from the orderCart
-        List<CartProduct> products = orderCart.getItems();
-
-        //create a list of OrderedProducts from the list of CartProducts
-        List<OrderedProduct> orderedProducts = new ArrayList<>();
-        for (CartProduct cartProduct : products) {
+        List<OrderedProduct> products = new ArrayList<>();
+        for (ShopProduct cartProduct : cart.getProducts()) {
             OrderedProduct product = new OrderedProduct();
-            product.setName(cartProduct.getShopProduct().getProduct().getName());
-            product.setProductId(cartProduct.getShopProduct().getProduct().getId());
-            product.setPrice((float) cartProduct.getShopProduct().getSell_price());
-            product.setQuantity(cartProduct.getAmount());
-            orderedProducts.add(product);
+            product.setName(cartProduct.getProduct().getName());
+            product.setProductId(cartProduct.getProduct().getId());
+            product.setPrice((float) cartProduct.getSell_price());
+            product.setQuantity(cartProduct.getQuantity());
+            products.add(product);
         }
-        order.setProducts(orderedProducts);
+        order.setProducts(products);
 
-        //create order in the database
         OrderDAO orderDAO = new OrderDAO(connection);
         try {
             orderDAO.insertOrderWithProducts(order);
         } catch (SQLException e) {
-            throw new RuntimeException(e);
+            response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+            response.getWriter().println("Not possible to insert order");
+            return;
         }
 
-        //forward to the order page
-        String path = "/GoToOrders";
-        RequestDispatcher dispatcher = request.getRequestDispatcher(path);
-        dispatcher.forward(request, response);
+        response.setStatus(HttpServletResponse.SC_OK);
+        response.setContentType("application/json");
+        response.setCharacterEncoding("UTF-8");
+    }
+
+    private float getTotalPrice(Cart cart) {
+        float total = 0;
+        int quantity = 0;
+        for (ShopProduct prod : cart.getProducts()) {
+            quantity += prod.getQuantity();
+            int currAmount = prod.getQuantity();
+            float currPrice = (float) prod.getSell_price();
+            float tempPrice = (currPrice * currAmount);
+            total = total + tempPrice;
+        }
+        //get supplier from the database and find the right ship price
+        SupplierDAO supplierDAO = new SupplierDAO(connection);
+        Supplier supplier;
+        try {
+            supplier = supplierDAO.getSupplierById(cart.getSupplier().getId());
+        } catch (SQLException e) {
+            return -1;
+        }
+        if (total >= supplier.getFree_ship()) {
+            return total;
+        } else {
+            //find the right ship policy based on the quantity
+            if(supplier.getShipPolicies() == null){
+                return total;
+            }
+
+            for (ShipPolicy policy : supplier.getShipPolicies()) {
+                if (policy.getMax() == 0 && quantity >= policy.getMin()) {
+                    return (float) (total + policy.getPrice());
+                } else if (quantity >= policy.getMin() && quantity <= policy.getMax()) {
+                    return (float) (total + policy.getPrice());
+                }
+            }
+        }
+
+        return total;
     }
 
 }

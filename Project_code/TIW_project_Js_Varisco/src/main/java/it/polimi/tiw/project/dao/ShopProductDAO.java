@@ -284,7 +284,7 @@ public class ShopProductDAO{
     }
 
 
-    public ShopProduct getShopProductById(int prodId, int supId) {
+    public ShopProduct getShopProductById(int prodId, int supId) throws SQLException{
         ShopProduct shopProduct = null;
         String query = "SELECT * FROM shop_product WHERE product_id LIKE ? AND supplier_id LIKE ?";
         ResultSet result = null;

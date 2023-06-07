@@ -76,12 +76,12 @@ public class OrderDAO {
     }
 
     public List<Order> findOrdersByUser(int userId) throws SQLException {
-        String query = "SELECT * FROM orders WHERE user_id = ? ORDER BY date DESC";
+        String query = "SELECT * FROM orders WHERE user_id = ? ORDER BY date DESC, id DESC";
         List<Order> orders = new ArrayList<>();
+        connection.setAutoCommit(false);
 
         try (PreparedStatement statement = connection.prepareStatement(query)) {
             statement.setInt(1, userId);
-
             try (ResultSet resultSet = statement.executeQuery()) {
                 while (resultSet.next()) {
                     Order order = new Order();
@@ -99,9 +99,11 @@ public class OrderDAO {
                     orders.add(order);
                 }
             } catch (Exception e) {
+                connection.setAutoCommit(true);
                 throw new SQLException("Failed to retrieve orders by user.", e);
             }
         }
+        connection.setAutoCommit(true);
 
         OrderedProductDAO orderedProductDAO = new OrderedProductDAO(connection);
         for (Order order : orders) {

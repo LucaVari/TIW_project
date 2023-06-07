@@ -438,6 +438,7 @@
             this.cartBox.style.display = "none";
         };
 
+
         this.update = function () {
             var self = this;
             var cartContainer = document.getElementById('cart');
@@ -519,12 +520,40 @@
 
                     supplierLi.appendChild(itemList);
 
+                    let total = 0;
+                    for (let prod of cartSupplier.products) {
+                        let currAmount = prod.quantity;
+                        let currPrice = parseFloat(prod.sell_price);
+                        let tempPrice = currPrice * currAmount;
+                        total += tempPrice;
+                    }
+
                     var supplierTotalPrice = document.createElement('p');
-                    supplierTotalPrice.innerHTML = 'Totale fornitore: <span id="cart_total_price">' + "calcola" + '</span> €';
+                    supplierTotalPrice.innerHTML = 'Totale fornitore: <span id="cart_total_price">' + total + '</span> €';
                     supplierLi.appendChild(supplierTotalPrice);
 
+                    var shipPrice = 0;
+                    if (total >= cartSupplier.supplier.free_ship) {
+                        shipPrice = 0;
+                    } else {
+                        if (!cartSupplier.supplier.hasOwnProperty('shipPolicies')) {
+                            shipPrice = 0;
+                        } else {
+
+                            for (let policy of cartSupplier.supplier.shipPolicies) {
+                                if (policy.max === 0 && quantity >= policy.min) {
+                                    shipPrice = policy.price;
+                                    break;
+                                } else if (quantity >= policy.min && quantity <= policy.max) {
+                                    shipPrice = policy.price;
+                                    break;
+                                }
+                            }
+                        }
+                    }
+
                     var supplierShipPrice = document.createElement('p');
-                    supplierShipPrice.innerHTML = 'Totale spedizione: <span id="cart_ship_price">' + "calcola" + '</span> €';
+                    supplierShipPrice.innerHTML = 'Totale spedizione: <span id="cart_ship_price">' + shipPrice + '</span> €';
                     supplierLi.appendChild(supplierShipPrice);
 
                     var orderForm = document.createElement('form');
@@ -537,10 +566,12 @@
                     orderForm.appendChild(orderButton);
 
                     orderButton.addEventListener('click', function () {
-                        makeCall("POST", 'CreateOrder', JSON.stringify(cartSupplier), function (req) {
+                        console.log("order button clicked");
+                        makeCallWithVariable("POST", 'OrderProducts', cartSupplier, function (req) {
                             if (req.readyState === XMLHttpRequest.DONE) {
                                 var message = req.responseText;
                                 if (req.status === 200) {
+                                    console.log("product ordered");
                                     //remove cartSupplier from cart
                                     for (var i = 0; i < cart.length; i++) {
                                         if (cart[i].supplier.id === cartSupplier.supplier.id) {
@@ -549,7 +580,7 @@
                                         }
                                     }
                                     sessionStorage.setItem("cart", JSON.stringify(cart));
-                                    self.orchestrator.showOrders();
+                                    self.orchestrator.reloadAndShowOrders();
                                 } else {
                                     alert(message);
                                 }
@@ -591,7 +622,13 @@
                         var orderTable = document.getElementById("order_table");
                         //get Table Body
                         var tableBody = orderTable.getElementsByTagName('tbody')[0];
+                        //clear table body
                         tableBody.innerHTML = "";
+
+                        //delete all previsus rows
+                        while (tableBody.firstChild) {
+                            tableBody.removeChild(tableBody.firstChild);
+                        }
 
                         orders.forEach(function (order) {
                             var orderRow = document.createElement('tr');
@@ -628,7 +665,7 @@
                             orderProducts.appendChild(productList);
                             orderRow.appendChild(orderProducts);
 
-                            orderTable.appendChild(orderRow);
+                            tableBody.appendChild(orderRow);
                         });
 
                     } else if (req.status === 204){
@@ -645,7 +682,7 @@
     function PageOrchestrator() {
 
         this.start = function () {
-            cart = [];
+            cart = JSON.parse(sessionStorage.getItem("cart")) || [];
             header = new Header({
                 "header": document.getElementById("header"),
                 "header_goToHome": document.getElementById("header_goToHome"),
