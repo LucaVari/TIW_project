@@ -2,7 +2,6 @@ package it.polimi.tiw.project.dao;
 
 import it.polimi.tiw.project.beans.ShipPolicy;
 import it.polimi.tiw.project.beans.Supplier;
-import it.polimi.tiw.project.beans.User;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -12,7 +11,7 @@ import java.util.List;
 
 public class SupplierDAO {
 
-    private Connection con;
+    private final Connection con;
 
     public SupplierDAO(Connection connection) {
         this.con = connection;
@@ -20,9 +19,9 @@ public class SupplierDAO {
 
     public Supplier getSupplierById(int id) throws SQLException {
         String query = "SELECT * FROM supplier WHERE id = ?";
-        try (PreparedStatement pstatement = con.prepareStatement(query);) {
+        try (PreparedStatement pstatement = con.prepareStatement(query)) {
             pstatement.setInt(1, id);
-            try (ResultSet result = pstatement.executeQuery();) {
+            try (ResultSet result = pstatement.executeQuery()) {
                 if (!result.isBeforeFirst()) // no results, credential check failed
                     return null;
                 else {

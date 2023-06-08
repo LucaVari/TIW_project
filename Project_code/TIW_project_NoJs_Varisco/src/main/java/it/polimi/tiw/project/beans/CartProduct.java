@@ -1,8 +1,8 @@
 package it.polimi.tiw.project.beans;
 
 public class CartProduct {
-    private ShopProduct shopProduct;
     int amount;
+    private ShopProduct shopProduct;
 
     public ShopProduct getShopProduct() {
         return shopProduct;

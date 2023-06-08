@@ -1,8 +1,5 @@
 package it.polimi.tiw.project.controllers;
 
-import it.polimi.tiw.project.beans.*;
-import it.polimi.tiw.project.dao.ShopProductDAO;
-import it.polimi.tiw.project.dao.SupplierDAO;
 import it.polimi.tiw.project.utils.ConnectionHandler;
 
 import javax.servlet.RequestDispatcher;
@@ -14,8 +11,6 @@ import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.sql.Connection;
 import java.sql.SQLException;
-import java.util.ArrayList;
-import java.util.List;
 
 @WebServlet("/GoToCart")
 public class GoToCart extends HttpServlet {

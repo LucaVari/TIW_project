@@ -11,8 +11,8 @@ import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
 
-public class ShopProductDAO{
-    private Connection con;
+public class ShopProductDAO {
+    private final Connection con;
 
     public ShopProductDAO(Connection connection) {
         this.con = connection;
@@ -33,7 +33,7 @@ public class ShopProductDAO{
                 "ORDER BY sell_price ASC";
         ResultSet result = null;
         PreparedStatement pstatement = null;
-        try{
+        try {
             pstatement = con.prepareStatement(query);
             pstatement.setString(1, "%" + words + "%");
             pstatement.setString(2, "%" + words + "%");
@@ -90,7 +90,7 @@ public class ShopProductDAO{
                 "LIMIT ?";
         ResultSet result = null;
         PreparedStatement pstatement = null;
-        try{
+        try {
             pstatement = con.prepareStatement(query);
             pstatement.setInt(1, 5);
             result = pstatement.executeQuery();
@@ -147,7 +147,7 @@ public class ShopProductDAO{
                 "LIMIT ?";
         ResultSet result = null;
         PreparedStatement pstatement = null;
-        try{
+        try {
             pstatement = con.prepareStatement(query);
             pstatement.setString(1, defaultCategory);
             pstatement.setInt(2, 5);
@@ -203,7 +203,7 @@ public class ShopProductDAO{
                 "WHERE p.id = ?";
         ResultSet result = null;
         PreparedStatement pstatement = null;
-        try{
+        try {
             pstatement = con.prepareStatement(query);
             pstatement.setInt(1, id);
             result = pstatement.executeQuery();
@@ -244,13 +244,13 @@ public class ShopProductDAO{
     }
 
     //given the product_id, get all the supplier that sell it and the relative sell price and list price
-    public List<ShopProduct> getAllSupplier (int productId) throws SQLException{
+    public List<ShopProduct> getAllSupplier(int productId) throws SQLException {
         List<ShopProduct> shopProducts = new ArrayList<>();
         String query = "SELECT * FROM shop_product WHERE product_id LIKE ? ORDER BY sell_price ASC";
         ResultSet result = null;
         PreparedStatement pstatement = null;
 
-        try{
+        try {
             pstatement = con.prepareStatement(query);
             pstatement.setInt(1, productId);
             result = pstatement.executeQuery();
@@ -289,7 +289,7 @@ public class ShopProductDAO{
         String query = "SELECT * FROM shop_product WHERE product_id LIKE ? AND supplier_id LIKE ?";
         ResultSet result = null;
         PreparedStatement pstatement = null;
-        try{
+        try {
             pstatement = con.prepareStatement(query);
             pstatement.setInt(1, prodId);
             pstatement.setInt(2, supId);

@@ -1,7 +1,5 @@
 package it.polimi.tiw.project.beans;
 
-import java.util.List;
-
 public class ShopProduct {
     Product product;
     Supplier supplier;

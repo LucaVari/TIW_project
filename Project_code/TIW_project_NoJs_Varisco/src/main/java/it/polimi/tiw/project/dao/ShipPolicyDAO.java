@@ -1,7 +1,6 @@
 package it.polimi.tiw.project.dao;
 
 import it.polimi.tiw.project.beans.ShipPolicy;
-import it.polimi.tiw.project.beans.User;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -12,7 +11,7 @@ import java.util.List;
 
 public class ShipPolicyDAO {
 
-    private Connection con;
+    private final Connection con;
 
     public ShipPolicyDAO(Connection connection) {
         this.con = connection;
@@ -20,9 +19,9 @@ public class ShipPolicyDAO {
 
     public List<ShipPolicy> getShipPolicyBySupId(int supId) throws SQLException {
         String query = "SELECT * FROM ship_policy WHERE supplier_id = ?";
-        try (PreparedStatement pstatement = con.prepareStatement(query);) {
+        try (PreparedStatement pstatement = con.prepareStatement(query)) {
             pstatement.setInt(1, supId);
-            try (ResultSet result = pstatement.executeQuery();) {
+            try (ResultSet result = pstatement.executeQuery()) {
                 if (!result.isBeforeFirst()) // no results, credential check failed
                     return null;
                 else {

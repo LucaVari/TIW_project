@@ -1,22 +1,20 @@
 package it.polimi.tiw.project.controllers;
 
-import java.io.IOException;
-import java.io.Serial;
-import java.sql.SQLException;
-import java.sql.Connection;
+import it.polimi.tiw.project.beans.User;
+import it.polimi.tiw.project.dao.UserDAO;
+import it.polimi.tiw.project.utils.ConnectionHandler;
+import org.apache.commons.lang.StringEscapeUtils;
+
 import javax.servlet.RequestDispatcher;
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-
-import org.apache.commons.lang.StringEscapeUtils;
-
-import it.polimi.tiw.project.utils.ConnectionHandler;
-
-import it.polimi.tiw.project.dao.UserDAO;
-import it.polimi.tiw.project.beans.User;
+import java.io.IOException;
+import java.io.Serial;
+import java.sql.Connection;
+import java.sql.SQLException;
 
 
 @WebServlet("/CheckLogin")
@@ -47,10 +45,10 @@ public class CheckLogin extends HttpServlet {
         try {
             mail = StringEscapeUtils.escapeJava(request.getParameter("mail"));
             pwd = StringEscapeUtils.escapeJava(request.getParameter("password"));
-            if(mail == null || pwd == null || mail.isEmpty() || pwd.isEmpty())
+            if (mail == null || pwd == null || mail.isEmpty() || pwd.isEmpty())
                 throw new Exception("Missing or empty credential value");
 
-        }catch (Exception e) {
+        } catch (Exception e) {
             response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Missing parameters");
             return;
         }

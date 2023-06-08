@@ -69,7 +69,7 @@ public class OrderProducts extends HttpServlet {
         Order order = new Order();
         order.setSupplierId(orderCart.getSupplier().getId());
         order.setSupplierName(orderCart.getSupplier().getName());
-        order.setTotalPrice(orderCart.getTotal()+orderCart.getShip_cost());
+        order.setTotalPrice(orderCart.getTotal() + orderCart.getShip_cost());
 
         //get user from session
         User u = (User) request.getSession().getAttribute("user");

@@ -1,9 +1,13 @@
 package it.polimi.tiw.project.controllers;
 
+import it.polimi.tiw.project.beans.*;
+import it.polimi.tiw.project.dao.ShopProductDAO;
+import it.polimi.tiw.project.dao.SupplierDAO;
+import it.polimi.tiw.project.utils.ConnectionHandler;
+
 import javax.servlet.RequestDispatcher;
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
-import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
@@ -12,11 +16,6 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
-
-import it.polimi.tiw.project.beans.*;
-import it.polimi.tiw.project.dao.ShopProductDAO;
-import it.polimi.tiw.project.dao.SupplierDAO;
-import it.polimi.tiw.project.utils.ConnectionHandler;
 
 @WebServlet("/AddToCart")
 public class AddToCart extends HttpServlet {
@@ -66,7 +65,7 @@ public class AddToCart extends HttpServlet {
             CartProduct product = new CartProduct();
             ShopProduct shopProduct = new ShopProduct();
             product.setAmount(quantity);
-            shopProduct = shPdr.getShopProductById(productId,supplierId);
+            shopProduct = shPdr.getShopProductById(productId, supplierId);
             product.setShopProduct(shopProduct);
 
             List<CartProduct> products = new ArrayList<>();
@@ -74,7 +73,7 @@ public class AddToCart extends HttpServlet {
             supplierCart.setItems(products);
 
             cart.add(supplierCart);
-        }else{
+        } else {
             //check if the supplier is already in the cart list
             boolean found = false;
             for (SupplierCart supplierCart : cart) {
@@ -98,7 +97,7 @@ public class AddToCart extends HttpServlet {
                     }
                 }
             }
-            if (!found){
+            if (!found) {
                 SupplierCart supplierCart = new SupplierCart();
                 Supplier supplier = new Supplier();
                 try {
@@ -110,7 +109,7 @@ public class AddToCart extends HttpServlet {
                 CartProduct product = new CartProduct();
                 ShopProduct shopProduct = new ShopProduct();
                 product.setAmount(quantity);
-                shopProduct = shPdr.getShopProductById(productId,supplierId);
+                shopProduct = shPdr.getShopProductById(productId, supplierId);
                 product.setShopProduct(shopProduct);
 
                 List<CartProduct> products = new ArrayList<>();
@@ -143,8 +142,8 @@ public class AddToCart extends HttpServlet {
             for (CartProduct prod : sup.getItems()) {
                 quantity += prod.getAmount();
                 int currAmount = prod.getAmount();
-                float currPrice = (float)prod.getShopProduct().getSell_price();
-                float tempPrice = (currPrice*currAmount);
+                float currPrice = (float) prod.getShopProduct().getSell_price();
+                float tempPrice = (currPrice * currAmount);
                 total = total + tempPrice;
             }
             sup.setTotal(total);
@@ -153,7 +152,7 @@ public class AddToCart extends HttpServlet {
             } else {
                 if (sup.getSupplier().getShipPolicies() == null) {
                     sup.setShip_cost(0);
-                }else {
+                } else {
                     for (ShipPolicy policy : sup.getSupplier().getShipPolicies()) {
                         if (quantity > policy.getMin() && quantity <= policy.getMax()) {
                             sup.setShip_cost((float) policy.getPrice());

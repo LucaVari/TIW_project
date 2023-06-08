@@ -11,7 +11,7 @@ import java.util.Base64;
 import java.util.List;
 
 public class ProductDAO {
-    private Connection con;
+    private final Connection con;
 
     public ProductDAO(Connection connection) {
         this.con = connection;
@@ -64,7 +64,7 @@ public class ProductDAO {
         String query = "SELECT * FROM product WHERE name LIKE CONCAT(\"%\", ?, \"%\") OR description LIKE CONCAT(\"%\", ?, \"%\") ORDER BY name";
         ResultSet result = null;
         PreparedStatement pstatement = null;
-        try{
+        try {
             pstatement = con.prepareStatement(query);
             pstatement.setString(1, "%" + words + "%");
             pstatement.setString(2, "%" + words + "%");
@@ -101,7 +101,6 @@ public class ProductDAO {
         }
         return products;
     }
-
 
 
 }

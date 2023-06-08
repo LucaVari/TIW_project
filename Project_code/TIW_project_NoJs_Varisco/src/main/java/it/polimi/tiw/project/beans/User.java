@@ -14,60 +14,60 @@ public class User {
         return id;
     }
 
-    public String getMail() {
-        return mail;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public String getSurname() {
-        return surname;
-    }
-
-    public String getAddr_country() {
-        return addr_country;
-    }
-
-    public String getAddr_city() {
-        return addr_city;
-    }
-
-    public int getAddr_cap() {
-        return addr_cap;
-    }
-
-    public String getAddr_street() {
-        return addr_street;
-    }
-
     public void setId(int id) {
         this.id = id;
+    }
+
+    public String getMail() {
+        return mail;
     }
 
     public void setMail(String mail) {
         this.mail = mail;
     }
 
+    public String getName() {
+        return name;
+    }
+
     public void setName(String name) {
         this.name = name;
+    }
+
+    public String getSurname() {
+        return surname;
     }
 
     public void setSurname(String surname) {
         this.surname = surname;
     }
 
+    public String getAddr_country() {
+        return addr_country;
+    }
+
     public void setAddr_country(String addr_country) {
         this.addr_country = addr_country;
+    }
+
+    public String getAddr_city() {
+        return addr_city;
     }
 
     public void setAddr_city(String addr_city) {
         this.addr_city = addr_city;
     }
 
+    public int getAddr_cap() {
+        return addr_cap;
+    }
+
     public void setAddr_cap(int addr_cap) {
         this.addr_cap = addr_cap;
+    }
+
+    public String getAddr_street() {
+        return addr_street;
     }
 
     public void setAddr_street(String addr_street) {

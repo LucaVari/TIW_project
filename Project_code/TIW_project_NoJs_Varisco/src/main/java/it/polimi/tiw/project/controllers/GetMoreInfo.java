@@ -1,9 +1,11 @@
 package it.polimi.tiw.project.controllers;
 
-import it.polimi.tiw.project.beans.*;
+import it.polimi.tiw.project.beans.CartProduct;
+import it.polimi.tiw.project.beans.Product;
+import it.polimi.tiw.project.beans.ShopProduct;
+import it.polimi.tiw.project.beans.SupplierCart;
 import it.polimi.tiw.project.dao.ProductDAO;
 import it.polimi.tiw.project.dao.ShopProductDAO;
-import it.polimi.tiw.project.dao.SupplierDAO;
 import it.polimi.tiw.project.utils.ConnectionHandler;
 
 import javax.servlet.RequestDispatcher;
@@ -114,7 +116,7 @@ public class GetMoreInfo extends HttpServlet {
 
         //Controlla se il prodotto è già presente, nel caso lo rimuovo e lo aggiungo in testa
         if (lastSeenProducts.contains(productId)) {
-            lastSeenProducts.remove(lastSeenProducts.indexOf(productId));
+            lastSeenProducts.remove((Integer) productId);
             lastSeenProducts.add(0, productId);
         } else if (lastSeenProducts.size() < 5) {
             lastSeenProducts.add(0, productId);
@@ -161,9 +163,9 @@ public class GetMoreInfo extends HttpServlet {
                     for (CartProduct p : sc.getItems()) {
                         found = true;
                         totalProduuct += p.getAmount();
-                        float currPrice = (float)p.getShopProduct().getSell_price();
+                        float currPrice = (float) p.getShopProduct().getSell_price();
                         int currAmount = p.getAmount();
-                        float tempPrice = (currPrice*currAmount);
+                        float tempPrice = (currPrice * currAmount);
                         totalPrice = totalPrice + tempPrice;
                     }
                     break;

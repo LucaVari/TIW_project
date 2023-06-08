@@ -69,7 +69,6 @@ public class GoToHome extends HttpServlet {
         }
 
 
-
         //complete the list with product from getShopProductsOrderByDiscount
         if (showCaseProducts.size() < 5) {
             //get default category from context param

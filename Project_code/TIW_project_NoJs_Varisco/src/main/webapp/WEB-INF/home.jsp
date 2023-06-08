@@ -35,7 +35,8 @@
                     <img class="product-image" src="data:image/jpeg;base64,${product.product.image}"/>
                 </div>
                 <h5 class="product-name">${product.product.name}</h5>
-                <p class="sell-price"><s class="list-price">${product.list_price} &#8364</s> &#8594 ${product.sell_price} &#8364</p>
+                <p class="sell-price"><s class="list-price">${product.list_price} &#8364</s>
+                    &#8594 ${product.sell_price} &#8364</p>
             </a>
         </div>
     </c:forEach>

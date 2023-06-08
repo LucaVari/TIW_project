@@ -1,13 +1,14 @@
 package it.polimi.tiw.project.dao;
 
+import it.polimi.tiw.project.beans.User;
+
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import it.polimi.tiw.project.beans.User;
 
 public class UserDAO {
-    private Connection con;
+    private final Connection con;
 
     public UserDAO(Connection connection) {
         this.con = connection;
@@ -15,10 +16,10 @@ public class UserDAO {
 
     public User checkCredentials(String mail, String pwd) throws SQLException {
         String query = "SELECT  * FROM user  WHERE mail = ? AND password =?";
-        try (PreparedStatement pstatement = con.prepareStatement(query);) {
+        try (PreparedStatement pstatement = con.prepareStatement(query)) {
             pstatement.setString(1, mail);
             pstatement.setString(2, pwd);
-            try (ResultSet result = pstatement.executeQuery();) {
+            try (ResultSet result = pstatement.executeQuery()) {
                 if (!result.isBeforeFirst()) // no results, credential check failed
                     return null;
                 else {

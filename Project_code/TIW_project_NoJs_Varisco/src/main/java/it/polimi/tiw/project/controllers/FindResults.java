@@ -6,9 +6,7 @@ import it.polimi.tiw.project.dao.ShopProductDAO;
 import it.polimi.tiw.project.utils.ConnectionHandler;
 import org.apache.commons.lang.StringEscapeUtils;
 
-
 import javax.servlet.RequestDispatcher;
-import javax.servlet.ServletContext;
 import javax.servlet.ServletException;
 import javax.servlet.UnavailableException;
 import javax.servlet.annotation.WebServlet;
@@ -17,7 +15,6 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
@@ -43,9 +40,9 @@ public class FindResults extends HttpServlet {
 
         try {
             keyWords = StringEscapeUtils.escapeJava(request.getParameter("keyWords"));
-            if(keyWords == null || keyWords.isEmpty())
+            if (keyWords == null || keyWords.isEmpty())
                 throw new Exception("Write something");
-        }catch (Exception e) {
+        } catch (Exception e) {
             String path = "/GoToHome";
             request.setAttribute("errorMsg", "write something");
             RequestDispatcher dispatcher = request.getRequestDispatcher(path);
@@ -57,15 +54,15 @@ public class FindResults extends HttpServlet {
         ShopProductDAO spPdr = new ShopProductDAO(connection);
         List<ShopProduct> resultList = new ArrayList<>();
 
-        try{
+        try {
             resultList = spPdr.getShopProductsByKeyWordsOrderByMinSellPrice(keyWords);
-        } catch (SQLException e){
+        } catch (SQLException e) {
             response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Not possible to recover products");
             return;
         }
 
         //check if products is empty
-        if(resultList == null || resultList.isEmpty()){
+        if (resultList == null || resultList.isEmpty()) {
             String path = "/GoToHome";
             request.setAttribute("errorMsg", "no products found");
             RequestDispatcher dispatcher = request.getRequestDispatcher(path);

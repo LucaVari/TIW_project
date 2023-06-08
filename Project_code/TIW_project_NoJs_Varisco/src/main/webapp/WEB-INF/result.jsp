@@ -53,7 +53,8 @@
                         <c:forEach items="${supplierList}" var="supp">
                             <li>
                                 <p>SHOP: ${supp.supplier.name}</p><i> Rating: ${supp.supplier.rating} su 5</i>
-                                <p class="sell-price"><s class="list-price">${supp.list_price} &#8364</s> &#8594 ${supp.sell_price} &#8364</p>
+                                <p class="sell-price"><s class="list-price">${supp.list_price} &#8364</s>
+                                    &#8594 ${supp.sell_price} &#8364</p>
                                 </p>
                                 <ul>
                                     <c:forEach items="${supp.supplier.shipPolicies}" var="shipPolicy">

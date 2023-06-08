@@ -7,7 +7,6 @@ import it.polimi.tiw.project.beans.SupplierCart;
 import javax.servlet.RequestDispatcher;
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
-import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
@@ -47,7 +46,7 @@ public class RemoveFromCart extends HttpServlet {
 
         //remove product from cart
         Iterator<SupplierCart> iterator = cart.iterator();
-        while (((Iterator<?>) iterator).hasNext()) {
+        while (iterator.hasNext()) {
             SupplierCart supplierCart = iterator.next();
             if (supplierCart.getSupplier().getId() == supplierId) {
                 for (int i = 0; i < supplierCart.getItems().size(); i++) {

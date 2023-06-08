@@ -1,6 +1,7 @@
 package it.polimi.tiw.project.controllers;
 
-import it.polimi.tiw.project.beans.*;
+import it.polimi.tiw.project.beans.Order;
+import it.polimi.tiw.project.beans.User;
 import it.polimi.tiw.project.dao.OrderDAO;
 import it.polimi.tiw.project.utils.ConnectionHandler;
 
