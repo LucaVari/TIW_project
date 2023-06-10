@@ -97,4 +97,46 @@ body {
     color: inherit;
 }
 
+#recommended_products_box {
+    margin: 20px 0;
+}
+
+#recommended_products_list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+}
+
+#recomended_product {
+    width: calc(20% - 20px);
+    margin-bottom: 20px;
+    padding: 10px;
+    box-sizing: border-box;
+    text-align: center;
+}
+
+#rec_product_image {
+    height: 200px;
+    margin-bottom: 10px;
+}
+
+#rec_product_image img {
+    height: 100%;
+    width: 100%;
+    object-fit: contain;
+    max-width: 100%;
+}
+
+#rec_product_name {
+    margin: 5px 0;
+}
+
+#rec_list_price {
+    text-decoration: line-through;
+    color: #999999;
+}
+
+#rec_sell_price {
+    color: #007bff;
+}
 

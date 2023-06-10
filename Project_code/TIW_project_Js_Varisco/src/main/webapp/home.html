@@ -16,147 +16,152 @@
             <li><p id="header_goToHome">Home</p></li>
             <li><P id="header_goToCart">Cart</P></li>
             <li><p id="header_goToOrders">Orders</p></li>
-            <li><a href="Logout">Logout</a></li>
+            <li id="logout-item"><a href="Logout">Logout</a></li>
         </ul>
     </nav>
 </header>
 
+<div id="main-contents">
 
-<div id="welcome_message_box">
-    <h2 id="welcome-message">Bentornato <span id="id_username"></span></h2>
-</div>
-
-
-<div id="search_bar_box">
-    <form id="search_form" action="">
-        <input type="text" id="search_bar" placeholder="Search...">
-        <input type="button" id="search_button" value="Search">
-        <p id="error_message"></p>
-    </form>
-</div>
-
-
-<div id="recommended_products_box">
-    <h3>Prodotti consigliati:</h3>
-
-    <div id="recommended_products_list">
-        <div id="recomended_product">
-            <img id="rec_product_image" src="" alt=""/>
-            <p id="rec_product_name"></p>
-            <p><s><span id="rec_sell_price"></span> &#8364</s> &#8594 <span id="rec_list_price"></span> &#8364</p>
-        </div>
+    <div id="welcome_message_box">
+        <h2 id="welcome-message">Bentornato <span id="id_username"></span></h2>
     </div>
 
-</div>
 
-
-<div id="result_list_box">
-    <h3>Risultati ricerca per: <span id="keyWord"></span></h3>
-
-    <div id="result_list">
-        <div id="result_product">
-            <p>Cod: <span id="res_product_code"></span> &#8594 <span id="res_product_name"></span></p>
-            <p>Prezzo: <span id="res_sell_price"></span> &#8364</p>
-        </div>
-        <form id="product_list_form" action="">
-            <input class="info_button" type="button" value="Info">
+    <div id="search_bar_box">
+        <form id="search_form" action="">
+            <input type="search" id="search_bar" placeholder="Search...">
+            <input type="button" id="search_button" value="Search">
+            <p id="error_message"></p>
         </form>
     </div>
 
-</div>
 
+    <div id="recommended_products_box">
+        <h3>Prodotti consigliati:</h3>
 
-<div id="product_info_box">
-    <h3 id="info_name"></h3>
-    <img id="info_image" src="" alt=""/>
-    <p id="info_description"></p>
-    <b>Codice: <span id="info_code"></span> &#8594</b>
-    <i>Categoria: <span id="info_category"></span></i>
-
-    <div id="info_supplier_list">
-        <div id="info_supplier">
-            <p>Shop: <span id="info_supplier_name"></span></p>
-            <i>Rating <span id="info_rating"></span> su 5</i>
-            <p><s><span id="info_sell_price"></span> &#8364</s> &#8594 <span id="info_list_price"></span> &#8364</p>
-
-            <ul id="info_ship">
-                <li id="info_policy">Da <span id="info_ship_min"></span> a <span id="info_ship_max"></span> &#8594 <span
-                        id="info_ship_price"></span> &#8364
-                </li>
-                <li>Gratis se superi <span id="info_free_exp"></span> &#8364</li>
-            </ul>
-
+        <div id="recommended_products_list">
+            <div id="recomended_product">
+                <div class="rec_product_image_container">
+                    <img id="rec_product_image" src="" alt=""/>
+                </div>
+                <p id="rec_product_name"></p>
+                <p><s><span id="rec_sell_price"></span> &#8364</s> &#8594 <span id="rec_list_price"></span> &#8364</p>
+            </div>
         </div>
 
-        <p>Prodotti già nel carrello: <span id="info_prod_in_cart"></span></p>
-        <p>Spesa parziale: <span id="info_partial"></span> &#8364</p>
-
-        <form id="info_AddToCart" action="">
-            <input type="number" name="quantity" value="1">
-            <input type="button" value="Aggiungi al carrello">
-        </form>
     </div>
-</div>
 
 
-<div id="cart_box">
-    <h3>Cart</h3>
-    <p id="cart_empty_message">Il carrello è vuoto</p>
+    <div id="result_list_box">
+        <h3>Risultati ricerca per: <span id="keyWord"></span></h3>
 
-    <ul id="cart">
-        <li id="cart_supplier">
-            <h4>Fornitore: <span id="cart_supplier_name"></span></h4>
-
-            <ul id="cart_items">
-                <li id="cart_item">
-                    <p><span id="cart_item_name"></span></p>
-                    <p>Costo singolo: <span id="cart_item_sell_price"></span> &#8364</p>
-                    <p>Quantità: <span id="cart_item_quantity"></span></p>
-                    <img id="cart_item_image" src="" alt=""/>
-                    <form id="cart_item_remove" action="">
-                        <input type="button" value="Rimuovi">
-                    </form>
-                </li>
-            </ul>
-            <p>Totale fornitore: <span id="cart_total_price"></span> &#8364</p>
-            <p>Totale spedizione: <span id="cart_ship_price"></span> &#8364</p>
-
-            <form id="cart_supplier_order" action="">
-                <input type="button" value="Ordina">
+        <div id="result_list">
+            <div id="result_product">
+                <p>Cod: <span id="res_product_code"></span> &#8594 <span id="res_product_name"></span></p>
+                <p>Prezzo: <span id="res_sell_price"></span> &#8364</p>
+            </div>
+            <form id="product_list_form" action="">
+                <input class="info_button" type="button" value="Info">
             </form>
-        </li>
-    </ul>
+        </div>
+    </div>
+
+    <div id="product_info_box">
+        <h3 id="info_name"></h3>
+        <img id="info_image" src="" alt=""/>
+        <p id="info_description"></p>
+        <b>Codice: <span id="info_code"></span> &#8594</b>
+        <i>Categoria: <span id="info_category"></span></i>
+
+        <div id="info_supplier_list">
+            <div id="info_supplier">
+                <p>Shop: <span id="info_supplier_name"></span></p>
+                <i>Rating <span id="info_rating"></span> su 5</i>
+                <p><s><span id="info_sell_price"></span> &#8364</s> &#8594 <span id="info_list_price"></span> &#8364</p>
+
+                <ul id="info_ship">
+                    <li id="info_policy">Da <span id="info_ship_min"></span> a <span id="info_ship_max"></span> &#8594 <span id="info_ship_price"></span> &#8364</li>
+                    <li>Gratis se superi <span id="info_free_exp"></span> &#8364</li>
+                </ul>
+            </div>
+
+            <p>Prodotti già nel carrello: <span id="info_prod_in_cart"></span></p>
+            <p>Spesa parziale: <span id="info_partial"></span> &#8364</p>
+
+            <form id="info_AddToCart" action="">
+                <input type="number" name="quantity" value="1">
+                <input type="button" value="Aggiungi al carrello">
+            </form>
+        </div>
+    </div>
+
+
+
+    <div id="cart_box">
+        <h3>Cart</h3>
+        <p id="cart_empty_message">Il carrello è vuoto</p>
+
+        <ul id="cart">
+            <li id="cart_supplier">
+                <h4>Fornitore: <span id="cart_supplier_name"></span></h4>
+
+                <ul id="cart_items">
+                    <li id="cart_item">
+                        <p><span id="cart_item_name"></span></p>
+                        <p>Costo singolo: <span id="cart_item_sell_price"></span> &#8364</p>
+                        <p>Quantità: <span id="cart_item_quantity"></span></p>
+                        <img id="cart_item_image" src="" alt=""/>
+                        <form id="cart_item_remove" action="">
+                            <input type="button" value="Rimuovi">
+                        </form>
+                    </li>
+                </ul>
+                <p>Totale fornitore: <span id="cart_total_price"></span> &#8364</p>
+                <p>Totale spedizione: <span id="cart_ship_price"></span> &#8364</p>
+
+                <form id="cart_supplier_order" action="">
+                    <input type="button" value="Ordina">
+                </form>
+            </li>
+        </ul>
+    </div>
+
+
+    <div id="order_box">
+        <h1 class="order-title">Ordini:</h1>
+
+        <table id="order_table" class="order-table">
+            <thead>
+            <tr>
+                <th>Order ID</th>
+                <th>Data</th>
+                <th>Totale</th>
+                <th>Nome venditore</th>
+                <th>Indirizzo</th>
+                <th>Prodotti</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr>
+                <td id="order_id"></td>
+                <td id="order_date"></td>
+                <td id="order_total"></td>
+                <td id="order_supp"></td>
+                <td id="order_addr"></td>
+                <td id="order_products" class="order-products">
+                    <ul>
+                        <li><span id="order_prod_name"></span> - <span id="order_prod_price"></span> &#8364; x <span
+                                id="order_prod_quantity"></span></li>
+                    </ul>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+
 </div>
-
-
-<div id="order_box">
-    <h1>Ordini:</h1>
-
-    <table id="order_table">
-        <thead>
-        <th>Order ID</th>
-        <th>Data</th>
-        <th>Totale</th>
-        <th>Nome venditore</th>
-        <th>Indirizzo</th>
-        <th>Prodotti</th>
-        </thead>
-        <tbody>
-        <td id="order_id"></td>
-        <td id="order_date"></td>
-        <td id="order_total"></td>
-        <td id="order_supp"></td>
-        <td id="order_addr"></td>
-        <td id="order_products">
-            <ul>
-                <li><span id="order_prod_name"></span> - <span id="order_prod_price"></span> &#8364; x <span
-                        id="order_prod_quantity"></span></li>
-            </ul>
-        </td>
-        </tbody>
-    </table>
-</div>
-
 
 <footer>
     <div>Progetto 5 - Sito di e-commerce</div>
