@@ -35,7 +35,7 @@ CREATE TABLE `ship_policy`(
     `min` INT NOT NULL,
     `max` INT NULL,
     `price` DOUBLE(8, 2) NOT NULL DEFAULT '0',
-    PRIMARY KEY(`min`),
+    PRIMARY KEY(`supplier_id`,`min`),
     FOREIGN KEY(`supplier_id`) REFERENCES `supplier`(`id`) ON DELETE CASCADE ON UPDATE CASCADE
 
 );
@@ -71,6 +71,7 @@ CREATE TABLE `shop_product`(
     `supplier_id` INT UNSIGNED NOT NULL,
     `list_price` DOUBLE(8, 2) NOT NULL,
     `sell_price` DOUBLE(8, 2) NULL,
+    PRIMARY KEY(`product_id`,`supplier_id`),
     FOREIGN KEY(`product_id`) REFERENCES `product`(`id`) ON DELETE CASCADE ON UPDATE CASCADE,
     FOREIGN KEY(`supplier_id`) REFERENCES `supplier`(`id`) ON DELETE CASCADE ON UPDATE CASCADE
 );
@@ -98,6 +99,7 @@ CREATE TABLE `ordered_product`(
     `product_id` INT UNSIGNED NOT NULL,
     `quantity` INT NOT NULL,
     `price` DOUBLE(8, 2) NOT NULL,
+    PRIMARY KEY(`id`,`product_id`),
     FOREIGN KEY(`id`) REFERENCES `orders`(`id`) ON DELETE CASCADE ON UPDATE CASCADE,
     FOREIGN KEY(`product_id`) REFERENCES `product`(`id`) ON DELETE NO ACTION ON UPDATE CASCADE
 );
