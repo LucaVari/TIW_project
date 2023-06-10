@@ -151,8 +151,7 @@ CREATE TABLE `ship_policy` (
   `min` int NOT NULL,
   `max` int DEFAULT NULL,
   `price` double(8,2) NOT NULL DEFAULT '0.00',
-  PRIMARY KEY (`min`),
-  KEY `supplier_id` (`supplier_id`),
+  PRIMARY KEY (`supplier_id`,`min`),
   CONSTRAINT `ship_policy_ibfk_1` FOREIGN KEY (`supplier_id`) REFERENCES `supplier` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -163,6 +162,7 @@ CREATE TABLE `ship_policy` (
 
 LOCK TABLES `ship_policy` WRITE;
 /*!40000 ALTER TABLE `ship_policy` DISABLE KEYS */;
+INSERT INTO `ship_policy` VALUES (1,0,10,5.00),(1,11,20,10.00),(1,21,NULL,15.00),(2,0,15,7.00),(2,16,NULL,12.00),(3,0,8,4.00),(3,9,25,9.00),(3,26,NULL,14.00),(4,0,12,6.00),(4,13,30,11.00),(4,31,NULL,16.00);
 /*!40000 ALTER TABLE `ship_policy` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -262,4 +262,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2023-06-10 15:24:54
+-- Dump completed on 2023-06-10 15:56:12
