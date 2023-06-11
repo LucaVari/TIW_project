@@ -16,19 +16,20 @@
 <c:choose>
     <c:when test="${empty user}">
         <c:url value="CheckLogin" var="loginUrl"/>
-        <form method="post" action="${loginUrl}">
-                <%--@declare id="password"--%><%--@declare id="mail"--%><label for="mail"><b>E-mail</b></label>
-            <input type="text" placeholder="Enter mail" name="mail" required/>
-            <label for="password"><b>Password</b></label>
-            <input type="password" placeholder="Enter Password" name="password" required/>
-            <button type="submit">Login</button>
-            <c:if test="${not empty errorMsg}">
-                <p class="error-message">${errorMsg}</p>
-            </c:if>
+        <form method="post" action="${loginUrl}" class="form">
+            <fieldset class="fieldset">
+                <label for="mail" class="label"><b>E-mail</b></label>
+                <input type="text" placeholder="Enter mail" name="mail" required class="input-text"/>
+                <label for="password" class="label"><b>Password</b></label>
+                <input type="password" placeholder="Enter Password" name="password" required class="input-text"/>
+                <button type="submit" class="submit-button">Login</button>
+                <c:if test="${not empty errorMsg}">
+                    <p class="error-message">${errorMsg}</p>
+                </c:if>
+            </fieldset>
         </form>
     </c:when>
     <c:otherwise>
-        <!-- campo mail di tipo email, per comodità non lo metto -->
         <%
             String path = "/GoToHome";
             String url = request.getServletContext().getContextPath() + path;

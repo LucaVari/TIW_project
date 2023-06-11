@@ -3,7 +3,7 @@
          pageEncoding="ISO-8859-1" %>
 
 
-<link rel="stylesheet" type="text/css" href="${pageContext.request.contextPath}/CSS/footer.css">
+<link rel="stylesheet" type="text/css" href="${pageContext.request.contextPath}/CSS/home.css">
 <footer>
     <div class="footer_first_div">Progetto 5 - Sito di e-commerce</div>
     <div class="footer_second_div">Luca Varisco - 10727660</div>
