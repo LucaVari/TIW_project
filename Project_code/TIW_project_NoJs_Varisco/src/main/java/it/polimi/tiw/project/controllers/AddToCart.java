@@ -48,6 +48,12 @@ public class AddToCart extends HttpServlet {
             return;
         }
 
+        //check if the quantity is valid
+        if (quantity <= 0) {
+            response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Incorrect param values");
+            return;
+        }
+
         SupplierDAO sup = new SupplierDAO(connection);
         ShopProductDAO shPdr = new ShopProductDAO(connection);
 
